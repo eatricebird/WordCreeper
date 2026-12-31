@@ -70,7 +70,7 @@ start.bat/stop.bat  服务器启停（GBK 编码，勿转存为 UTF-8）
 ## 版权与隐私（重要）
 
 - **Minecraft 官方纹理/音效**（阶段 3 从本机游戏文件提取）与 **RAZ 词库 Excel** 均在 `.gitignore` 中，**不进 git、不随游戏分发**，仅限本机自用
-- 本仓库适合推到**私有**远程仓库做备份（见下）
+- `public/words/`（生成的词库 JSON）不入库，由 `scripts/import-raz.mjs` 从本机 xlsx 生成
 
 ## 备份到远程仓库
 

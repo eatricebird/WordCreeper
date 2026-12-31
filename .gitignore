@@ -6,9 +6,12 @@ dev-dist/
 mc_assets_raw/
 public/assets/mc/
 
-# RAZ 词库（版权，自用不入库）
+# RAZ 词库（版权，不入库；词库 JSON 由 xlsx 生成后放这里，同样不入库）
 public/words/
 *.xlsx
+
+# Excel 打开时的锁文件
+~$*
 
 # Minecraft jar
 *.jar
@@ -25,3 +28,4 @@ Thumbs.db
 # 开发验证临时产物
 /island-*.png
 .playwright-mcp/
+debug/
