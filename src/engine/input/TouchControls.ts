@@ -69,9 +69,9 @@ export class TouchControls {
       // 浮动摇杆（行业标准）：按下的位置 = 摇杆中心
       this.joyOrigin = { x: e.clientX, y: e.clientY };
       const b = this.joyUi.base;
-      b.style.display = 'block';
       b.style.left = `${e.clientX - 60}px`;
       b.style.top = `${e.clientY - 60}px`;
+      b.style.bottom = 'auto';
       b.style.opacity = '0.7';
       this.joyUi.knob.style.transform = 'translate(0, 0)';
       return;
@@ -165,7 +165,13 @@ export class TouchControls {
           clearTimeout(this.sprintTimer);
           this.sprintTimer = null;
         }
-        this.joyUi.base.style.display = 'none'; // 浮动摇杆：松手即消失
+        // 松手 → 摇杆回到待机位置（CSS 里的 left/bottom）
+        const b = this.joyUi.base;
+        b.style.left = '';
+        b.style.top = '';
+        b.style.bottom = '';
+        b.style.opacity = '0.45';
+        this.joyUi.knob.style.transform = 'translate(0, 0)';
       }
       return;
     }
