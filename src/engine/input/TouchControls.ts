@@ -35,7 +35,6 @@ export class TouchControls {
   private digTimer: number | null = null;
   private sprintTimer: number | null = null;
   private joyId: number | null = null;
-  private joyCenter = { x: 0, y: 0 };
 
   constructor(
     private readonly input: InputState,
@@ -65,9 +64,7 @@ export class TouchControls {
     if (inJoyZone && this.joyId === null) {
       this.joyId = e.pointerId;
       this.pointers.set(e.pointerId, 'move');
-      this.joyCenter = { x: e.clientX, y: e.clientY };
-      this.joyUi.base.style.left = `${e.clientX - 60}px`;
-      this.joyUi.base.style.top = `${e.clientY - 60}px`;
+      this.updateJoy(e.clientX, e.clientY); // 按下立即生效
       this.joyUi.base.style.opacity = '0.7';
       return;
     }
@@ -85,6 +82,50 @@ export class TouchControls {
     }, TAP_MS);
   }
 
+  /**
+   * 固定摇杆（基岩版式）：底盘钉死在与 CSS .joy-base 一致的位置
+   * （left 70 / bottom 90 / 直径 120），响应区内任意触摸映射为
+   * "相对底盘中心的偏移"，杜绝图标与响应区错位。
+   */
+  private updateJoy(cx: number, cy: number): void {
+    const rect = this.layer.getBoundingClientRect();
+    const centerX = 70 + 60; // base.left + base 半径
+    const centerY = rect.height - (90 + 60); // height - base.bottom - base 半径
+    const dx = cx - centerX;
+    const dy = cy - centerY;
+    const max = 60;
+    const len = Math.hypot(dx, dy);
+    const nx = len > 0 ? dx / len : 0;
+    const ny = len > 0 ? dy / len : 0;
+    const mag = Math.min(1, len / max);
+    if (len > DEAD_ZONE * max) {
+      this.joyVec.x = nx * mag;
+      this.joyVec.y = -ny * mag; // 屏幕向上 = 前进
+    } else {
+      this.joyVec.x = 0;
+      this.joyVec.y = 0;
+    }
+    // knob 最大偏移 = 底盘半径 − knob 半径 = 32px，保持视觉在盘内
+    const active = len > DEAD_ZONE * max;
+    const kx = active ? nx * mag * 32 : 0;
+    const ky = active ? ny * mag * 32 : 0;
+    this.joyUi.knob.style.transform = `translate(${kx}px, ${ky}px)`;
+
+    // 推顶 0.3s 自动疾跑
+    if (this.joyVec.y > 0.95) {
+      if (this.sprintTimer === null) {
+        this.sprintTimer = window.setTimeout(() => {
+          this.state.sprint = this.joyVec.y > 0.9;
+          this.sprintTimer = null;
+        }, SPRINT_MS);
+      }
+    } else if (this.sprintTimer !== null) {
+      clearTimeout(this.sprintTimer);
+      this.sprintTimer = null;
+      this.state.sprint = false;
+    }
+  }
+
   private isReleased(id: number): boolean {
     return !this.pointers.has(id);
   }
@@ -93,36 +134,7 @@ export class TouchControls {
     const role = this.pointers.get(e.pointerId);
     if (!role) return;
     if (role === 'move') {
-      const dx = e.clientX - this.joyCenter.x;
-      const dy = e.clientY - this.joyCenter.y;
-      const max = 60;
-      const len = Math.hypot(dx, dy);
-      const clampedLen = Math.min(len, max);
-      const nx = len > 0 ? dx / len : 0;
-      const ny = len > 0 ? dy / len : 0;
-      this.joyUi.knob.style.transform = `translate(${nx * clampedLen}px, ${ny * clampedLen}px)`;
-
-      const mag = Math.min(1, clampedLen / max);
-      if (len > DEAD_ZONE * max) {
-        this.joyVec.x = nx * mag;
-        this.joyVec.y = -ny * mag; // 屏幕向上推 = 前进
-      } else {
-        this.joyVec.x = 0;
-        this.joyVec.y = 0;
-      }
-      // 推顶 0.3s 自动疾跑
-      if (this.joyVec.y > 0.95) {
-        if (this.sprintTimer === null) {
-          this.sprintTimer = window.setTimeout(() => {
-            this.state.sprint = this.joyVec.y > 0.9;
-            this.sprintTimer = null;
-          }, SPRINT_MS);
-        }
-      } else if (this.sprintTimer !== null) {
-        clearTimeout(this.sprintTimer);
-        this.sprintTimer = null;
-        this.state.sprint = false;
-      }
+      this.updateJoy(e.clientX, e.clientY);
       return;
     }
     // look 指拖动
@@ -130,8 +142,7 @@ export class TouchControls {
     const dy = e.clientY - this.lookLast.y;
     this.lookLast = { x: e.clientX, y: e.clientY };
     const total = Math.hypot(e.clientX - this.lookStart.x, e.clientY - this.lookStart.y);
-    if (total > DRAG_PX && !this.input.digHeld) this.lookDragged = true;
-    else if (total > DRAG_PX) this.lookDragged = true; // 挖掘中拖动也算拖动，但保留挖掘
+    if (total > DRAG_PX) this.lookDragged = true; // 挖掘中拖动也算拖动，但保留挖掘
     this.input.lookDelta.x -= dx * SENS;
     this.input.lookDelta.y -= dy * SENS;
   }
