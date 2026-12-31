@@ -7,8 +7,9 @@ import type { InputState } from './InputState';
  * - 多指 Map 管理：移动指与视角指可并存（边跑边转）
  * 摇杆/按钮的 DOM 在 Hud；本类只负责手势层与状态合并。
  */
-const JOY_ZONE = { w: 0.35, h: 0.5 }; // 左 35% × 下 50%
-const DEAD_ZONE = 0.15;
+const JOY_ZONE = { w: 0.4, h: 0.55 }; // 左 40% × 下 55%
+const JOY_RADIUS = 60; // 拖满 = 全速
+const DEAD_ZONE = 0.08;
 const SENS = 0.0045; // rad/px
 const TAP_MS = 200;
 const DRAG_PX = 10;
@@ -35,6 +36,7 @@ export class TouchControls {
   private digTimer: number | null = null;
   private sprintTimer: number | null = null;
   private joyId: number | null = null;
+  private joyOrigin = { x: 0, y: 0 };
 
   constructor(
     private readonly input: InputState,
@@ -64,8 +66,14 @@ export class TouchControls {
     if (inJoyZone && this.joyId === null) {
       this.joyId = e.pointerId;
       this.pointers.set(e.pointerId, 'move');
-      this.updateJoy(e.clientX, e.clientY); // 按下立即生效
-      this.joyUi.base.style.opacity = '0.7';
+      // 浮动摇杆（行业标准）：按下的位置 = 摇杆中心
+      this.joyOrigin = { x: e.clientX, y: e.clientY };
+      const b = this.joyUi.base;
+      b.style.display = 'block';
+      b.style.left = `${e.clientX - 60}px`;
+      b.style.top = `${e.clientY - 60}px`;
+      b.style.opacity = '0.7';
+      this.joyUi.knob.style.transform = 'translate(0, 0)';
       return;
     }
     if (this.lookId !== null) return; // 已有视角指
@@ -83,30 +91,25 @@ export class TouchControls {
   }
 
   /**
-   * 固定摇杆（基岩版式）：底盘钉死在与 CSS .joy-base 一致的位置
-   * （left 70 / bottom 90 / 直径 120），响应区内任意触摸映射为
-   * "相对底盘中心的偏移"，杜绝图标与响应区错位。
+   * 浮动摇杆（行业标准）：以按下点为原点，拖动偏移 = 移动向量。
+   * 拖满半径(60px) = 全速；死区 6px。
    */
   private updateJoy(cx: number, cy: number): void {
-    const rect = this.layer.getBoundingClientRect();
-    const centerX = 70 + 60; // base.left + base 半径
-    const centerY = rect.height - (90 + 60); // height - base.bottom - base 半径
-    const dx = cx - centerX;
-    const dy = cy - centerY;
-    const max = 60;
+    const dx = cx - this.joyOrigin.x;
+    const dy = cy - this.joyOrigin.y;
     const len = Math.hypot(dx, dy);
     const nx = len > 0 ? dx / len : 0;
     const ny = len > 0 ? dy / len : 0;
-    const mag = Math.min(1, len / max);
-    if (len > DEAD_ZONE * max) {
+    const mag = Math.min(1, len / JOY_RADIUS);
+    if (len > DEAD_ZONE * JOY_RADIUS) {
       this.joyVec.x = nx * mag;
       this.joyVec.y = -ny * mag; // 屏幕向上 = 前进
     } else {
       this.joyVec.x = 0;
       this.joyVec.y = 0;
     }
-    // knob 最大偏移 = 底盘半径 − knob 半径 = 32px，保持视觉在盘内
-    const active = len > DEAD_ZONE * max;
+    // knob 跟随手指，最大偏移保持视觉在盘内（60 − 28 = 32px）
+    const active = len > DEAD_ZONE * JOY_RADIUS;
     const kx = active ? nx * mag * 32 : 0;
     const ky = active ? ny * mag * 32 : 0;
     this.joyUi.knob.style.transform = `translate(${kx}px, ${ky}px)`;
@@ -162,8 +165,7 @@ export class TouchControls {
           clearTimeout(this.sprintTimer);
           this.sprintTimer = null;
         }
-        this.joyUi.knob.style.transform = 'translate(0, 0)';
-        this.joyUi.base.style.opacity = '0.45';
+        this.joyUi.base.style.display = 'none'; // 浮动摇杆：松手即消失
       }
       return;
     }
