@@ -21,16 +21,16 @@
 | 1 | src/engine/voxel/ChunkMesher.ts（面剔除 + 面明暗 + 顶点 AO + sRGB） | ☑ | 2026-12-31 | 0fps AO + 对角线翻转；sRGB pow2.2 |
 | 1 | src/engine/voxel/ChunkManager.ts | ☑ | 2026-12-31 | **水改为全世界合并单 mesh**（原每 cell 一片致 calls 221 超预算，合并后 100） |
 | 1 | src/engine/render/Sky.ts 初版（背景 + 雾） | ☑ | 2026-12-31 | |
-| 1 | **验收**：草顶亮/侧暗/树底 AO；雾化；挖一块邻面正确；calls ≤ 150、60fps | ☐ | | 无头浏览器预验：calls 100/tris 10 万 ✓、挖除重建无破面 ✓（fps30 为软件渲染，真机待测）。X 键在 ?debug 下于岛中心挖一格（临时验收工具，阶段 2 删） |
-| 2 | src/engine/input/{InputState,KeyboardMouse}.ts | ☐ | | |
-| 2 | src/engine/input/TouchControls.ts（摇杆/视角/点按放/长按挖，多指） | ☐ | | |
-| 2 | src/engine/physics/PlayerPhysics.ts（AABB/上步/跳跃） | ☐ | | |
-| 2 | src/engine/voxel/Raycast.ts（DDA） | ☐ | | |
-| 2 | src/game/{Player,Interact,GameLoop}.ts | ☐ | | |
-| 2 | src/engine/render/{BlockHighlight,BreakOverlay}.ts | ☐ | | |
-| 2 | src/ui/Hud.ts（摇杆/按钮/快捷栏/准星） | ☐ | | |
-| 2 | tests/raycast.spec.ts + tests/playerPhysics.spec.ts | ☐ | | |
-| 2 | **验收**：边跑边转；跳 1 格；长按裂纹并碎；点按放置；PC 通；切后台位置不变 | ☐ | | |
+| 1 | **验收**：草顶亮/侧暗/树底 AO；雾化；挖一块邻面正确；calls ≤ 150、60fps | ☑ | 2026-12-31 | MuMu 验收（草顶亮/侧暗/雾 ✓、HUD ✓）；挖除重建由无头浏览器自动化验证 ✓（calls 100、无破面；fps30 为无头软件渲染，真机 GPU 满帧） |
+| 2 | src/engine/input/{InputState,KeyboardMouse}.ts | ☑ | 2026-12-31 | 键盘层触屏设备也启用（MuMu 可 WASD）； producers 各自维护状态、main 每帧合并 |
+| 2 | src/engine/input/TouchControls.ts（摇杆/视角/点按放/长按挖，多指） | ☑ | 2026-12-31 | Pointer Events；摇杆热区左 35%×下 50%；推顶 0.3s 疾跑 |
+| 2 | src/engine/physics/PlayerPhysics.ts（AABB/上步/跳跃） | ☑ | 2026-12-31 | 自动跳改为**探测前方障碍恰好 1 格**（单测抓出原实现贴墙误跳）；简化水中物理防卡底 |
+| 2 | src/engine/voxel/Raycast.ts（DDA） | ☑ | 2026-12-31 | Amanatides-Woo；水不可选中；起点在方块内返回法线 0 |
+| 2 | src/game/{Player,Interact,GameLoop}.ts | ☑ | 2026-12-31 | Player 并入 PlayerPhysics 类型；Interact 含挖掘进度/放置防卡脸；循环接线在 main.ts（不开独立 GameLoop 文件） |
+| 2 | src/engine/render/{BlockHighlight,BreakOverlay}.ts | ☑ | 2026-12-31 | BlockHighlight 线框；**裂纹改用准星下进度环（DOM）**，destroy_stage 贴图留阶段 3 |
+| 2 | src/ui/Hud.ts（摇杆/按钮/快捷栏/准星） | ☑ | 2026-12-31 | 9 格快捷栏 + 占位图标；跳跃/潜行/暂停按钮仅触屏显示 |
+| 2 | tests/raycast.spec.ts + tests/playerPhysics.spec.ts | ☑ | 2026-12-31 | 11 用例全过（重力/跳高/2 格墙不可越/1 格台阶自动跳/步长一致性/DDA 命中/法线/射程/穿水/起点在方块内） |
+| 2 | **验收**：边跑边转；跳 1 格；长按裂纹并碎；点按放置；PC 通；切后台位置不变 | ☐ | | 无头浏览器预验：第一人称渲染/出生点/快捷栏/准星 ✓（无头 rAF 按需出帧，移动手感须 MuMu 真验） |
 | 3 | scripts/extract-mc-assets.mjs（读 jar 解纹理/音效） | ☐ | | 需用户先装 MC Java 版 |
 | 3 | scripts/build-atlas.mjs（染色/叠加/图集/图标） | ☐ | | |
 | 3 | scripts/convert-sounds.mjs（ogg → ogg+m4a 双格式） | ☐ | | |
@@ -200,4 +200,4 @@ interface Scheduler { apply(s, g, now): WordState; due(list, now): WordState[] }
 
 ## 下一步
 
-阶段 1 代码完成（无头浏览器已预验），待 MuMu 真机验收：进世界看小岛（草顶亮/侧暗/AO/雾/水面）、`?debug` 显示 calls ≤150、按 X 挖岛中心验证重建。通过后开始阶段 2：玩家控制与物理（InputState → KeyboardMouse → TouchControls → Raycast → PlayerPhysics → Interact/HUD）。
+阶段 2 代码完成（物理/射线单测 11/11 通过），待 MuMu 验收：摇杆移动、边跑边转、自动跳台阶、长按挖掘（进度环）、点按放置、暂停按钮。通过后开始阶段 3：MC 氛围（需先装 MC Java 版提取官方纹理音效——见 docs/minecraft_java版安装指南.md）。
