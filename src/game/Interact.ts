@@ -12,9 +12,15 @@ import type { BlockHighlight } from '../engine/render/BlockHighlight';
  */
 const REACH = 5;
 
+/** 音效接口（Sfx 的子集，方便测试时传 null） */
+export interface InteractSfx {
+  playGroup(kind: 'hit' | 'break' | 'place' | 'step', group: string): void;
+}
+
 export class Interact {
   digProgress = 0;
   private digTarget: { x: number; y: number; z: number } | null = null;
+  private hitTimer = 0;
   lastHit: RayHit | null = null;
 
   constructor(
@@ -22,6 +28,7 @@ export class Interact {
     private readonly registry: BlockRegistry,
     private readonly player: PlayerState,
     private readonly highlight: BlockHighlight,
+    private readonly sfx?: InteractSfx,
   ) {}
 
   /** 每帧调用；lookX/lookZ 为视线方向（已归一化由 raycast 内处理） */
@@ -48,15 +55,23 @@ export class Interact {
     if (digHeld && hit && hit.dist > 0) {
       const def = this.registry.get(this.world.get(hit.x, hit.y, hit.z));
       const hardness = def?.hardness ?? -1;
-      if (hardness >= 0) {
+      if (hardness >= 0 && def) {
         const t = this.digTarget;
         if (!t || t.x !== hit.x || t.y !== hit.y || t.z !== hit.z) {
           this.digTarget = { x: hit.x, y: hit.y, z: hit.z };
           this.digProgress = 0;
+          this.hitTimer = 0;
         }
-        this.digProgress += 1 / hardness / 60; // 近似：以 60fps 帧步进（够用，阶段 3 接音效再精化）
+        this.digProgress += 1 / hardness / 60; // 近似：以 60fps 帧步进
+        // 挖掘中每 0.25s 一次敲击声
+        this.hitTimer += 1 / 60;
+        if (this.hitTimer >= 0.25) {
+          this.hitTimer = 0;
+          this.sfx?.playGroup('hit', def.sound);
+        }
         if (this.digProgress >= 1) {
           this.world.set(hit.x, hit.y, hit.z, Block.Air);
+          this.sfx?.playGroup('break', def.sound);
           this.digProgress = 0;
           this.digTarget = null;
         }
@@ -80,6 +95,8 @@ export class Interact {
       if ((cur === Block.Air || cur === Block.Water) && this.world.contains(px, py, pz)) {
         if (!this.intersectsPlayer(px, py, pz)) {
           this.world.set(px, py, pz, selectedBlock);
+          const def = this.registry.get(selectedBlock);
+          if (def) this.sfx?.playGroup('place', def.sound);
         }
       }
     }

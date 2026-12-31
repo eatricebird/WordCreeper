@@ -14,6 +14,8 @@ import { World } from './engine/voxel/World';
 import { generateIsland } from './game/TerrainGen';
 import { ChunkManager } from './engine/voxel/ChunkManager';
 import { Sky } from './engine/render/Sky';
+import { Sfx } from './engine/audio/Sfx';
+import { HandView } from './engine/render/HandView';
 import { createInputState } from './engine/input/InputState';
 import { KeyboardMouse } from './engine/input/KeyboardMouse';
 import { TouchControls } from './engine/input/TouchControls';
@@ -66,7 +68,11 @@ async function unlockAudioAndScreen(): Promise<void> {
 const engine = new Engine(document.getElementById('gl') as HTMLCanvasElement);
 engine.hooks.onContextLost = showContextLostOverlay;
 engine.hooks.onContextRestored = hideContextLostOverlay;
-new Sky(engine.scene);
+const sky = new Sky(engine.scene);
+
+// ---- 音效（"点击开始"后创建并解码）与手持方块 ----
+let sfx: Sfx | null = null;
+let handView: HandView | null = null;
 
 // ---- 输入：统一 InputState，键鼠/触屏各自维护状态，每帧合并 ----
 const input = createInputState();
@@ -89,13 +95,13 @@ if (isTouch) {
 const ISLAND_SEED = 20260101;
 let world: World | undefined;
 const worldReady = (async () => {
-  const { texture, atlas, registry } = await loadAtlas();
+  const loaded = await loadAtlas();
   world = new World(128, 64, 128);
   generateIsland(world, ISLAND_SEED);
-  const chunks = new ChunkManager(world, registry, atlas);
-  chunks.build(texture);
+  const chunks = new ChunkManager(world, loaded.registry, loaded.atlas);
+  chunks.build(loaded.texture);
   engine.scene.add(chunks.group);
-  return { world, registry };
+  return { world, registry: loaded.registry, atlas: loaded.atlas, texture: loaded.texture };
 })();
 
 // ---- 玩家与交互（世界就绪后创建）----
@@ -139,10 +145,28 @@ engine.hooks.fixedUpdate = (dt) => {
   player.sneaking = keyboard.keySneak || touchState.sneak;
   player.sprinting = keyboard.keySprint || (touchState.sprint && moveZ > 0.5);
   const jump = keyboard.keyJump || touchState.jumpHeld;
+  input.move.x = moveX;
+  input.move.y = moveZ;
+  const prevX = player.x;
+  const prevZ = player.z;
   stepPlayer(world, worldRegistry!, player, moveX, moveZ, jump, dt);
+  // 脚步声：地面移动每 ~2.2 格一步
+  if (player.onGround && sfx) {
+    stepAcc += Math.hypot(player.x - prevX, player.z - prevZ);
+    if (stepAcc >= 2.2) {
+      stepAcc = 0;
+      const below = world.get(
+        Math.floor(player.x),
+        Math.floor(player.y - 0.05),
+        Math.floor(player.z),
+      );
+      const def = worldRegistry?.get(below);
+      if (def) sfx.playGroup('step', def.sound);
+    }
+  }
 };
 
-engine.hooks.frameRender = () => {
+engine.hooks.frameRender = (frameDt) => {
   if (!player || !world) return;
   // 视角（本帧累计增量）
   player.yaw += input.lookDelta.x;
@@ -161,15 +185,26 @@ engine.hooks.frameRender = () => {
   interact?.update(input.digHeld, input.placePressed, HOTBAR_BLOCKS[hud.selected].id, (p) =>
     hud.setDigProgress(p),
   );
+  if (input.placePressed) handView?.swing();
   input.placePressed = false;
   if (input.hotbar !== null) {
     hud.setSelected(input.hotbar);
     keyboard.currentHotbar = input.hotbar;
+    const def = worldRegistry?.get(HOTBAR_BLOCKS[input.hotbar].id);
+    if (def) handView?.setBlock(def);
     input.hotbar = null;
   }
+
+  // 手持方块摆动 / 天空（太阳跟随、云漂移）
+  const moving = Math.abs(input.move.x) > 0.05 || Math.abs(input.move.y) > 0.05;
+  handView?.update(frameDt, moving, player.onGround, input.digHeld);
+  sky.update(engine.camera, frameDt);
 };
 
 let worldRegistry: import('./engine/voxel/BlockRegistry').BlockRegistry | null = null;
+
+// ---- 脚步声：累计水平移动距离 ----
+let stepAcc = 0;
 
 // ---- ?debug HUD ----
 if (debug) {
@@ -201,11 +236,25 @@ const title = createTitleScreen({
         player = spawnPlayer(world);
         interact = new Interact(world, built.registry, player, highlight);
       }
+      if (!handView) {
+        handView = new HandView(built.atlas, built.texture);
+        const def = built.registry.get(HOTBAR_BLOCKS[0].id);
+        if (def) handView.setBlock(def);
+        engine.hooks.postRender = () => handView?.render(engine.renderer);
+        if (debug) {
+          (window as unknown as Record<string, unknown>).__hand = handView;
+          (window as unknown as Record<string, unknown>).__renderer = engine.renderer;
+        }
+      }
     } catch (err) {
       alert(`世界加载失败：${String(err)}`);
       return;
     }
     await unlockAudioAndScreen();
+    if (audioCtx && !sfx) {
+      sfx = await Sfx.create(audioCtx);
+      hud.setSfx(sfx);
+    }
     engine.start();
     playing = true;
     title.hide();

@@ -5,6 +5,8 @@ export interface EngineHooks {
   fixedUpdate?: (dt: number) => void;
   /** 每帧渲染前调用（dt 为真实帧间隔，秒） */
   frameRender?: (dt: number) => void;
+  /** 主场景渲染后调用（手持方块叠绘用） */
+  postRender?: () => void;
   onContextLost?: () => void;
   onContextRestored?: () => void;
 }
@@ -84,6 +86,7 @@ export class Engine {
 
     this.hooks.frameRender?.(frameDt);
     this.renderer.render(this.scene, this.camera);
+    this.hooks.postRender?.();
   };
 
   private onResize = (): void => {

@@ -1,17 +1,17 @@
 import type { InputState } from '../engine/input/InputState';
 import type { TouchState } from '../engine/input/TouchControls';
 
-/** 快捷栏初始内容（创造式无限方块；正式物品栏阶段 3+ 再做） */
+/** 快捷栏初始内容（创造式无限方块；正式物品栏阶段 4+ 再做） */
 export const HOTBAR_BLOCKS = [
-  { id: 1, icon: 'grass_top', name: '草方块' },
-  { id: 2, icon: 'dirt', name: '泥土' },
-  { id: 3, icon: 'stone', name: '石头' },
-  { id: 4, icon: 'cobblestone', name: '圆石' },
-  { id: 9, icon: 'oak_planks', name: '橡木板' },
-  { id: 7, icon: 'oak_log', name: '橡木' },
-  { id: 10, icon: 'glass', name: '玻璃' },
-  { id: 5, icon: 'sand', name: '沙子' },
-  { id: 8, icon: 'oak_leaves', name: '橡树叶' },
+  { id: 1, mcIcon: 'grass_block_top', icon: 'grass_top', name: '草方块' },
+  { id: 2, mcIcon: 'dirt', icon: 'dirt', name: '泥土' },
+  { id: 3, mcIcon: 'stone', icon: 'stone', name: '石头' },
+  { id: 4, mcIcon: 'cobblestone', icon: 'cobblestone', name: '圆石' },
+  { id: 9, mcIcon: 'oak_planks', icon: 'oak_planks', name: '橡木板' },
+  { id: 7, mcIcon: 'oak_log', icon: 'oak_log', name: '橡木' },
+  { id: 10, mcIcon: 'glass', icon: 'glass', name: '玻璃' },
+  { id: 5, mcIcon: 'sand', icon: 'sand', name: '沙子' },
+  { id: 8, mcIcon: 'oak_leaves', icon: 'oak_leaves', name: '橡树叶' },
 ];
 
 /** HUD：准星、快捷栏、挖掘进度环、（触屏）摇杆/跳跃/潜行/暂停按钮 */
@@ -23,6 +23,12 @@ export class Hud {
   private readonly slots: HTMLDivElement[] = [];
   private readonly ring: HTMLDivElement;
   private sneakBtn!: HTMLDivElement;
+  private sfx: { play(ev: string): void } | null = null;
+
+  /** 音效在"点击开始"后才可用，届时注入 */
+  setSfx(sfx: { play(ev: string): void } | null): void {
+    this.sfx = sfx;
+  }
 
   constructor(
     root: HTMLElement,
@@ -46,11 +52,21 @@ export class Hud {
     HOTBAR_BLOCKS.forEach((b, i) => {
       const slot = document.createElement('div');
       slot.className = 'hotbar-slot';
-      slot.innerHTML = `<img src="/assets/icons/${b.icon}.png" alt="${b.name}" draggable="false">`;
+      const img = document.createElement('img');
+      img.draggable = false;
+      img.alt = b.name;
+      // 官方图标优先（/assets/mc/），404 时回退占位图标（/assets/icons/）
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = `/assets/icons/${b.icon}.png`;
+      };
+      img.src = `/assets/mc/icons/${b.mcIcon}.png`;
+      slot.appendChild(img);
       slot.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
         this.setSelected(i);
         input.hotbar = i;
+        this.sfx?.play('ui.button.click');
       });
       bar.appendChild(slot);
       this.slots.push(slot);

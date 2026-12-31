@@ -31,15 +31,15 @@
 | 2 | src/ui/Hud.ts（摇杆/按钮/快捷栏/准星） | ☑ | 2026-12-31 | 9 格快捷栏 + 占位图标；跳跃/潜行/暂停按钮仅触屏显示 |
 | 2 | tests/raycast.spec.ts + tests/playerPhysics.spec.ts | ☑ | 2026-12-31 | 11 用例全过（重力/跳高/2 格墙不可越/1 格台阶自动跳/步长一致性/DDA 命中/法线/射程/穿水/起点在方块内） |
 | 2 | **验收**：边跑边转；跳 1 格；长按裂纹并碎；点按放置；PC 通；切后台位置不变 | ☐ | | 无头浏览器预验：第一人称渲染/出生点/快捷栏/准星 ✓（无头 rAF 按需出帧，移动手感须 MuMu 真验） |
-| 3 | scripts/extract-mc-assets.mjs（读 jar 解纹理/音效） | ☐ | | 需用户先装 MC Java 版 |
-| 3 | scripts/build-atlas.mjs（染色/叠加/图集/图标） | ☐ | | |
-| 3 | scripts/convert-sounds.mjs（ogg → ogg+m4a 双格式） | ☐ | | |
-| 3 | src/engine/audio/Sfx.ts（Web Audio） | ☐ | | |
-| 3 | src/engine/render/Sky.ts 完整（太阳/月亮/云/昼夜） | ☐ | | |
-| 3 | src/engine/render/HandView.ts（手持方块） | ☐ | | |
-| 3 | src/ui/Hud.ts 扩展（快捷栏图标） | ☐ | | |
-| 3 | tests/atlas.spec.ts | ☐ | | |
-| 3 | **验收**：草绿草边/玻璃透明；脚步挖掘声；云飘；手持摆动；静音不报错 | ☐ | | |
+| 3 | scripts/extract-mc-assets.mjs（读 jar 解纹理/音效） | ☑ | 2026-12-31 | MC 26.4.1 @ D:\minecraft（HMCL）；纹理从 jar、音效经 assets/indexes/36.json 从 objects 按 hash 提取；28/28 事件成功 |
+| 3 | scripts/build-atlas.mjs（染色/叠加/图集/图标） | ☑ | 2026-12-31 | 28 tiles（含 destroy_stage×10 + word_ore 问号标识）；**输出到 public/assets/mc/**（gitignore）防官方纹理入库；草/树叶染色、草侧 overlay 合成 |
+| 3 | scripts/convert-sounds.mjs（ogg → ogg+m4a 双格式） | ☑ | 2026-12-31 | 28 事件 234 文件；ffmpeg 用系统 8.0.1 |
+| 3 | src/engine/audio/Sfx.ts（Web Audio） | ☑ | 2026-12-31 | canPlayType 选格式；解码失败静音降级；随机音高 ±6% |
+| 3 | src/engine/render/Sky.ts 完整（太阳/月亮/云/昼夜） | ☑ | 2026-12-31 | 方形太阳跟随相机 + 云层平移；**月亮暂缺**（26.x 为动画图集）、昼夜推迟 |
+| 3 | src/engine/render/HandView.ts（手持方块） | ☑ | 2026-12-31 | 第二场景 clearDepth 叠绘；按面 UV + 面明暗；走路摆动 + 挖掘连挥 |
+| 3 | src/ui/Hud.ts 扩展（快捷栏图标） | ☑ | 2026-12-31 | 图标官方(/assets/mc/)优先占位(/assets/icons/)回退；按钮接 ui.button.click |
+| 3 | tests/atlas.spec.ts | ☑ | 2026-12-31 | 图集契约 5 用例（尺寸/不重叠/引用完整/方块齐全/png 存在），官方与占位都过 |
+| 3 | **验收**：草绿草边/玻璃透明；脚步挖掘声；云飘；手持摆动；静音不报错 | ☐ | | 无头浏览器已确认官方纹理生效（草/土/云）+ 手持方块绘制进缓冲（合成呈现需 MuMu 真机验证）；**音效需 MuMu 实测** |
 | 4 | scripts/import-raz.mjs（Excel → 每级一个 raz/<level>.json + index.json） | ☐ | | |
 | 4 | src/words/types.ts + parseDeck.ts（共享解析器） | ☐ | | |
 | 4 | src/words/WordBank.ts + DeckImport.ts（deck 注册/多选/自定义导入导出） | ☐ | | |
@@ -200,4 +200,4 @@ interface Scheduler { apply(s, g, now): WordState; due(list, now): WordState[] }
 
 ## 下一步
 
-阶段 2 代码完成（物理/射线单测 11/11 通过），待 MuMu 验收：摇杆移动、边跑边转、自动跳台阶、长按挖掘（进度环）、点按放置、暂停按钮。通过后开始阶段 3：MC 氛围（需先装 MC Java 版提取官方纹理音效——见 docs/minecraft_java版安装指南.md）。
+阶段 3 代码完成（官方纹理图集 + 28 事件双格式音效 + 太阳/云 + 手持方块），待 MuMu 验收：官方材质观感、挖掘/放置/脚步声、云飘、手持方块摆动。通过后开始阶段 4：单词系统（RAZ 导入脚本 → parseDeck/WordBank/Scheduler → 词矿/答题卡/TTS → 家长面板）。

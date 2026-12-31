@@ -16,6 +16,7 @@
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@types/node": "26.6.12",
     "@types/three": "0.188.0",
     "adm-zip": "0.7.2",
     "eruda": "3.4.3",

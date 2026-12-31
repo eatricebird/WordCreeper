@@ -27,5 +27,6 @@ Thumbs.db
 
 # 开发验证临时产物
 /island-*.png
+/*.png
 .playwright-mcp/
 debug/
