@@ -38,13 +38,18 @@ body {
   height: 100%;
 }
 
-/* UI 覆盖层：容器不拦截点击，子元素（面板/按钮）拦截 */
+/* UI 覆盖层：默认全部穿透，只有交互元素接收点击（注意：不要用
+   "#ui > *  { pointer-events:auto }" 这种写法——ID 选择器会压过
+   子元素的 pointer-events:none，导致摇杆盘/准星拦截触摸） */
 #ui {
   position: fixed;
   inset: 0;
   pointer-events: none;
 }
-#ui > * {
+#ui > #touch-layer,
+#ui > .title-screen,
+#ui > .hotbar,
+#ui > .ctl-btn {
   pointer-events: auto;
 }
 

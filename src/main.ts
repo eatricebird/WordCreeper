@@ -30,7 +30,7 @@ import './ui/styles.css';
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
 /** 构建标记：显示在标题页副标题和 debug HUD，用于确认页面不是缓存的旧代码 */
-const VERSION = 'v7-浮动摇杆';
+const VERSION = 'v8-摇杆穿透修复';
 
 if (debug) {
   const { default: eruda } = await import('eruda');
