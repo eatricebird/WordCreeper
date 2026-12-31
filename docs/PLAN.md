@@ -13,7 +13,7 @@
 | 0 | src/main.ts / src/engine/Engine.ts / src/engine/input/GestureBlock.ts | ☑ | 2026-12-31 | tsc 通过；build 通过（eruda 有 eval 警告，正常） |
 | 0 | src/ui/Panels.ts + styles.css（标题页 + 点击开始） | ☑ | 2026-12-31 | |
 | 0 | git init + 初始提交 | ☑ | 2026-12-31 | main 分支 |
-| 0 | **验收**：平板访问 http://电脑IP:5173 看到旋转立方体；手势全禁；?debug 出 eruda；Android 返回键=暂停 | ☐ | | 电脑 IP 候选：172.18.63.175 / 192.168.100.1 / 192.168.56.103（平板能连上哪个取决于与电脑同一网络） |
+| 0 | **验收**：平板访问 http://电脑IP:5173 看到旋转立方体；手势全禁；?debug 出 eruda；Android 返回键=暂停 | ☑ | 2026-12-31 | MuMu 模拟器验收通过（立方体可见、?debug eruda、返回键回标题页）。测试环境备注：MuMu 装在本机，可当 Android 测试机用 |
 | 1 | scripts/build-placeholder-atlas.mjs（占位图集 + atlas.json/blocks.json/图标，契约同正式脚本） | ☐ | | |
 | 1 | src/engine/voxel/{VoxelTypes,BlockRegistry,Atlas}.ts | ☐ | | |
 | 1 | src/engine/voxel/World.ts | ☐ | | |
@@ -200,4 +200,4 @@ interface Scheduler { apply(s, g, now): WordState; due(list, now): WordState[] }
 
 ## 下一步
 
-阶段 0 代码完成待平板验收；验收通过后开始阶段 1：体素世界渲染（scripts/build-placeholder-atlas.mjs → VoxelTypes/BlockRegistry/Atlas → World → TerrainGen → ChunkMesher → ChunkManager → Sky 初版）。
+进行中：阶段 1 体素世界渲染（占位图集脚本 → VoxelTypes/BlockRegistry/Atlas → World → TerrainGen → ChunkMesher → ChunkManager → Sky 初版）。
