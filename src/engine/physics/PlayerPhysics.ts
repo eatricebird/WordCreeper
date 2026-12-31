@@ -180,6 +180,11 @@ export function stepPlayer(
     }
   }
 
+  // 出水跳：在水中贴着岸且按跳 → 全额跳跃上岸（水中普通"上浮"只有 ~0.2 格跳高，上不了 1 格岸）
+  if (inWater && jump && (blockedX || blockedZ)) {
+    p.vy = 8.4;
+  }
+
   // 世界内钳制（防止掉出边界）
   p.x = Math.min(Math.max(p.x, HALF_W + EPS), world.sx - HALF_W - EPS);
   p.z = Math.min(Math.max(p.z, HALF_W + EPS), world.sz - HALF_W - EPS);

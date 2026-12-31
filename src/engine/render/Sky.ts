@@ -16,11 +16,18 @@ export class Sky {
     scene.fog = new THREE.Fog(color, 90, 200);
 
     // ---- 太阳：面向相机的方形贴片（MC 原版太阳就是方形）----
+    // 官方 sun.png 是不透明贴图，原版用加法混合渲染（黑角自动隐形），照做
     const sunTex = this.loadEnvTex('/assets/mc/environment/sun.png');
     this.sun = new THREE.Mesh(
       new THREE.PlaneGeometry(60, 60),
       sunTex
-        ? new THREE.MeshBasicMaterial({ map: sunTex, transparent: true, fog: false, depthWrite: false })
+        ? new THREE.MeshBasicMaterial({
+            map: sunTex,
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            fog: false,
+            depthWrite: false,
+          })
         : new THREE.MeshBasicMaterial({ color: 0xfff7c0, fog: false, depthWrite: false }),
     );
     this.sun.renderOrder = -1;

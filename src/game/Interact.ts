@@ -28,8 +28,13 @@ export class Interact {
     private readonly registry: BlockRegistry,
     private readonly player: PlayerState,
     private readonly highlight: BlockHighlight,
-    private readonly sfx?: InteractSfx,
   ) {}
+
+  /** 音效在"点击开始"后才可用，届时注入 */
+  setSfx(sfx: InteractSfx | null): void {
+    this.sfx = sfx ?? undefined;
+  }
+  private sfx?: InteractSfx;
 
   /** 每帧调用；lookX/lookZ 为视线方向（已归一化由 raycast 内处理） */
   update(

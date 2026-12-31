@@ -254,6 +254,7 @@ const title = createTitleScreen({
     if (audioCtx && !sfx) {
       sfx = await Sfx.create(audioCtx);
       hud.setSfx(sfx);
+      interact?.setSfx(sfx);
     }
     engine.start();
     playing = true;

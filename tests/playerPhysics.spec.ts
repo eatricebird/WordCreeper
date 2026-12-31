@@ -88,4 +88,28 @@ describe('PlayerPhysics 碰撞', () => {
     expect(Math.abs(a - b)).toBeLessThan(0.05);
     expect(a).toBeCloseTo(10, 1);
   });
+
+  it('水中贴岸按跳能上岸（出水跳）', () => {
+    const w = new World(16, 32, 16);
+    const r = makeRegistry();
+    // 地形：y0..9 全石头（地面顶 y=10）；x≥9 是岸（y=10 也是石头，顶面 y=11）；x≤8 是 2 格深水
+    for (let z = 0; z < 16; z++) {
+      for (let x = 0; x < 16; x++) {
+        for (let y = 0; y < 10; y++) w.set(x, y, z, Block.Stone);
+        if (x >= 9) w.set(x, 10, z, Block.Stone);
+        else {
+          w.set(x, 10, z, Block.Water);
+          w.set(x, 11, z, Block.Water);
+        }
+      }
+    }
+    const p = makePlayer(7.5, 10.4, 8.5); // 浮在水中
+    p.yaw = -Math.PI / 2; // 前方 = +X（朝岸）
+    let onShore = false;
+    for (let i = 0; i < 300; i++) {
+      stepPlayer(w, r, p, 0, 1, true, DT); // 全程按跳+前进
+      if (p.y >= 11 && p.x > 9.3) onShore = true;
+    }
+    expect(onShore).toBe(true);
+  });
 });
