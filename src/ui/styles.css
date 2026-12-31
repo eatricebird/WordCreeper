@@ -122,3 +122,15 @@ body {
   color: #fff;
   background: rgba(0, 0, 0, 0.6);
 }
+
+/* ---- ?debug 性能 HUD ---- */
+#debug-hud {
+  position: absolute;
+  left: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  padding: 4px 8px;
+  font: 12px/1.4 Consolas, monospace;
+  color: #0f0;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}

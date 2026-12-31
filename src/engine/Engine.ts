@@ -24,6 +24,8 @@ export class Engine {
   private lastTime = 0;
   private running = false;
   private rafId = 0;
+  /** 已渲染帧数（?debug 的 FPS 统计用） */
+  frames = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -68,6 +70,7 @@ export class Engine {
   private tick = (now: number): void => {
     if (!this.running) return;
     this.rafId = requestAnimationFrame(this.tick);
+    this.frames++;
 
     let frameDt = (now - this.lastTime) / 1000;
     this.lastTime = now;

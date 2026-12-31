@@ -14,14 +14,14 @@
 | 0 | src/ui/Panels.ts + styles.css（标题页 + 点击开始） | ☑ | 2026-12-31 | |
 | 0 | git init + 初始提交 | ☑ | 2026-12-31 | main 分支 |
 | 0 | **验收**：平板访问 http://电脑IP:5173 看到旋转立方体；手势全禁；?debug 出 eruda；Android 返回键=暂停 | ☑ | 2026-12-31 | MuMu 模拟器验收通过（立方体可见、?debug eruda、返回键回标题页）。测试环境备注：MuMu 装在本机，可当 Android 测试机用 |
-| 1 | scripts/build-placeholder-atlas.mjs（占位图集 + atlas.json/blocks.json/图标，契约同正式脚本） | ☐ | | |
-| 1 | src/engine/voxel/{VoxelTypes,BlockRegistry,Atlas}.ts | ☐ | | |
-| 1 | src/engine/voxel/World.ts | ☐ | | |
-| 1 | src/game/TerrainGen.ts（simplex 岛屿 + 树 + 矿脉） | ☐ | | |
-| 1 | src/engine/voxel/ChunkMesher.ts（面剔除 + 面明暗 + 顶点 AO + sRGB） | ☐ | | |
-| 1 | src/engine/voxel/ChunkManager.ts | ☐ | | |
-| 1 | src/engine/render/Sky.ts 初版（背景 + 雾） | ☐ | | |
-| 1 | **验收**：草顶亮/侧暗/树底 AO；雾化；挖一块邻面正确；calls ≤ 150、60fps | ☐ | | |
+| 1 | scripts/build-placeholder-atlas.mjs（占位图集 + atlas.json/blocks.json/图标，契约同正式脚本） | ☑ | 2026-12-31 | 18 tiles / 16 defs / icons |
+| 1 | src/engine/voxel/{VoxelTypes,BlockRegistry,Atlas}.ts | ☑ | 2026-12-31 | Block 用 as const 对象（DECISIONS.md） |
+| 1 | src/engine/voxel/World.ts | ☑ | 2026-12-31 | 含 contains()：边界外不生成面 |
+| 1 | src/game/TerrainGen.ts（simplex 岛屿 + 树 + 矿脉） | ☑ | 2026-12-31 | 草/沙滩/3 层土/石/基岩/水/橡树/煤矿铁钻石 |
+| 1 | src/engine/voxel/ChunkMesher.ts（面剔除 + 面明暗 + 顶点 AO + sRGB） | ☑ | 2026-12-31 | 0fps AO + 对角线翻转；sRGB pow2.2 |
+| 1 | src/engine/voxel/ChunkManager.ts | ☑ | 2026-12-31 | **水改为全世界合并单 mesh**（原每 cell 一片致 calls 221 超预算，合并后 100） |
+| 1 | src/engine/render/Sky.ts 初版（背景 + 雾） | ☑ | 2026-12-31 | |
+| 1 | **验收**：草顶亮/侧暗/树底 AO；雾化；挖一块邻面正确；calls ≤ 150、60fps | ☐ | | 无头浏览器预验：calls 100/tris 10 万 ✓、挖除重建无破面 ✓（fps30 为软件渲染，真机待测）。X 键在 ?debug 下于岛中心挖一格（临时验收工具，阶段 2 删） |
 | 2 | src/engine/input/{InputState,KeyboardMouse}.ts | ☐ | | |
 | 2 | src/engine/input/TouchControls.ts（摇杆/视角/点按放/长按挖，多指） | ☐ | | |
 | 2 | src/engine/physics/PlayerPhysics.ts（AABB/上步/跳跃） | ☐ | | |
@@ -200,4 +200,4 @@ interface Scheduler { apply(s, g, now): WordState; due(list, now): WordState[] }
 
 ## 下一步
 
-进行中：阶段 1 体素世界渲染（占位图集脚本 → VoxelTypes/BlockRegistry/Atlas → World → TerrainGen → ChunkMesher → ChunkManager → Sky 初版）。
+阶段 1 代码完成（无头浏览器已预验），待 MuMu 真机验收：进世界看小岛（草顶亮/侧暗/AO/雾/水面）、`?debug` 显示 calls ≤150、按 X 挖岛中心验证重建。通过后开始阶段 2：玩家控制与物理（InputState → KeyboardMouse → TouchControls → Raycast → PlayerPhysics → Interact/HUD）。

@@ -1,0 +1,194 @@
+{
+ "grass_block": {
+  "textures": {
+   "top": "grass_top",
+   "side": "grass_side",
+   "bottom": "dirt"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 0.6,
+  "sound": "grass"
+ },
+ "dirt": {
+  "textures": {
+   "top": "dirt",
+   "side": "dirt",
+   "bottom": "dirt"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 0.75,
+  "sound": "gravel"
+ },
+ "stone": {
+  "textures": {
+   "top": "stone",
+   "side": "stone",
+   "bottom": "stone"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 1.5,
+  "sound": "stone"
+ },
+ "cobblestone": {
+  "textures": {
+   "top": "cobblestone",
+   "side": "cobblestone",
+   "bottom": "cobblestone"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 1.5,
+  "sound": "stone"
+ },
+ "sand": {
+  "textures": {
+   "top": "sand",
+   "side": "sand",
+   "bottom": "sand"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 0.75,
+  "sound": "sand"
+ },
+ "gravel": {
+  "textures": {
+   "top": "gravel",
+   "side": "gravel",
+   "bottom": "gravel"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 0.75,
+  "sound": "gravel"
+ },
+ "oak_log": {
+  "textures": {
+   "top": "oak_log_top",
+   "side": "oak_log",
+   "bottom": "oak_log_top"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 1.2,
+  "sound": "wood"
+ },
+ "oak_leaves": {
+  "textures": {
+   "top": "oak_leaves",
+   "side": "oak_leaves",
+   "bottom": "oak_leaves"
+  },
+  "solid": true,
+  "opaque": false,
+  "alphaPass": true,
+  "hardness": 0.3,
+  "sound": "grass"
+ },
+ "oak_planks": {
+  "textures": {
+   "top": "oak_planks",
+   "side": "oak_planks",
+   "bottom": "oak_planks"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 1.2,
+  "sound": "wood"
+ },
+ "glass": {
+  "textures": {
+   "top": "glass",
+   "side": "glass",
+   "bottom": "glass"
+  },
+  "solid": true,
+  "opaque": false,
+  "alphaPass": true,
+  "hardness": 0.5,
+  "sound": "glass"
+ },
+ "bedrock": {
+  "textures": {
+   "top": "bedrock",
+   "side": "bedrock",
+   "bottom": "bedrock"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": -1,
+  "sound": "stone"
+ },
+ "coal_ore": {
+  "textures": {
+   "top": "coal_ore",
+   "side": "coal_ore",
+   "bottom": "coal_ore"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 2,
+  "sound": "stone"
+ },
+ "iron_ore": {
+  "textures": {
+   "top": "iron_ore",
+   "side": "iron_ore",
+   "bottom": "iron_ore"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 2,
+  "sound": "stone"
+ },
+ "diamond_ore": {
+  "textures": {
+   "top": "diamond_ore",
+   "side": "diamond_ore",
+   "bottom": "diamond_ore"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 2,
+  "sound": "stone"
+ },
+ "water": {
+  "textures": {
+   "top": "water",
+   "side": "water",
+   "bottom": "water"
+  },
+  "solid": false,
+  "opaque": false,
+  "alphaPass": true,
+  "hardness": -1,
+  "sound": "water"
+ },
+ "word_ore": {
+  "textures": {
+   "top": "word_ore",
+   "side": "word_ore",
+   "bottom": "word_ore"
+  },
+  "solid": true,
+  "opaque": true,
+  "alphaPass": false,
+  "hardness": 2,
+  "sound": "stone"
+ }
+}

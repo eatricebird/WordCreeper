@@ -21,3 +21,7 @@ __pycache__/
 # 系统
 .DS_Store
 Thumbs.db
+
+# 开发验证临时产物
+/island-*.png
+.playwright-mcp/

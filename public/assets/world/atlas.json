@@ -1,0 +1,78 @@
+{
+ "size": 256,
+ "tile": 16,
+ "tiles": {
+  "grass_top": {
+   "x": 0,
+   "y": 0
+  },
+  "dirt": {
+   "x": 1,
+   "y": 0
+  },
+  "grass_side": {
+   "x": 2,
+   "y": 0
+  },
+  "stone": {
+   "x": 3,
+   "y": 0
+  },
+  "cobblestone": {
+   "x": 4,
+   "y": 0
+  },
+  "sand": {
+   "x": 5,
+   "y": 0
+  },
+  "gravel": {
+   "x": 6,
+   "y": 0
+  },
+  "oak_log": {
+   "x": 7,
+   "y": 0
+  },
+  "oak_log_top": {
+   "x": 8,
+   "y": 0
+  },
+  "oak_leaves": {
+   "x": 9,
+   "y": 0
+  },
+  "oak_planks": {
+   "x": 10,
+   "y": 0
+  },
+  "glass": {
+   "x": 11,
+   "y": 0
+  },
+  "bedrock": {
+   "x": 12,
+   "y": 0
+  },
+  "coal_ore": {
+   "x": 13,
+   "y": 0
+  },
+  "iron_ore": {
+   "x": 14,
+   "y": 0
+  },
+  "diamond_ore": {
+   "x": 15,
+   "y": 0
+  },
+  "water": {
+   "x": 0,
+   "y": 1
+  },
+  "word_ore": {
+   "x": 1,
+   "y": 1
+  }
+ }
+}
