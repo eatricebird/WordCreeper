@@ -29,6 +29,8 @@ import './ui/styles.css';
 
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
+/** 构建标记：显示在标题页副标题和 debug HUD，用于确认页面不是缓存的旧代码 */
+const VERSION = 'v7-浮动摇杆';
 
 if (debug) {
   const { default: eruda } = await import('eruda');
@@ -183,7 +185,7 @@ if (debug) {
       ? `${player.x.toFixed(1)},${player.y.toFixed(1)},${player.z.toFixed(1)}`
       : '-';
     const joy = touch ? `${touch.joyVec.x.toFixed(1)},${touch.joyVec.y.toFixed(1)}` : '-';
-    hudEl.textContent = `calls ${info.calls} | tris ${info.triangles} | fps ${fps} | ${pos} | joy ${joy} j${touchState.jumpHeld ? 1 : 0}s${touchState.sneak ? 1 : 0}`;
+    hudEl.textContent = `${VERSION} | calls ${info.calls} | tris ${info.triangles} | fps ${fps} | ${pos} | joy ${joy} j${touchState.jumpHeld ? 1 : 0}s${touchState.sneak ? 1 : 0}`;
   }, 500);
 }
 
@@ -224,3 +226,7 @@ document.addEventListener('pointerlockchange', () => {
     pauseGame();
   }
 });
+
+// 标题页副标题带上版本号，肉眼可辨是否在跑最新代码（防 MuMu 缓存旧 JS）
+const sub = document.querySelector('.title-sub');
+if (sub) sub.textContent = `Minecraft 风格背单词冒险 · ${VERSION}`;
