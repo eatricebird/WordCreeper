@@ -18,3 +18,4 @@
 | 2026-12-31 | 阶段 0 新增 `src/engine/input/GestureBlock.ts`（计划外小文件） | 阶段 0 验收要求"双指不缩放/下拉不刷新/长按无菜单"，需要独立模块装浏览器手势拦截 | 无 |
 | 2026-12-31 | **不装 ffmpeg-static**，音效转码脚本用系统 ffmpeg（本机已有 8.0.1 gyan.dev） | npm 的 ffmpeg-static 要从 GitHub 下二进制，本机网络 443 被拦装不上；系统 ffmpeg 反而更稳 | 脚本对无 ffmpeg 环境的开箱即用（本项目只在这台机器跑） |
 | 2026-12-31 | 接受 `xlsx@0.18.5` 的 npm audit 高危警告（原型污染/ReDoS） | 该包只在本地解析用户自己的 Excel，不接触不可信输入、无后端；npm registry 版本停更无修复 | 换 exceljs（API 不同，解析器要重写，收益低） |
+| 2026-12-31 | start/stop.bat 用 **GBK 编码、无 chcp**；本机 `NoDefaultCurrentDirectoryInExePath=1` | 实测：UTF-8 bat 在中文 cmd 下解析错乱；chcp 65001 会因码页切换破坏字节偏移。本机禁用"从当前目录搜命令"，**cmd 里敲裸名 `stop.bat` 找不到，须用 `.\stop.bat` 或完整路径；资源管理器双击不受影响** | bat 的 UTF-8 跨平台通用性（本项目固定跑在这台中文 Windows 上） |

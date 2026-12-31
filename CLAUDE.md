@@ -35,3 +35,5 @@ npm run build      # 类型检查 + 构建
 npm test           # Vitest
 npm run typecheck  # 仅 tsc --noEmit
 ```
+
+**启停服务器给平板测试**：双击 `start.bat`（新窗口显示日志并打印可用 IP）/ `stop.bat`（按端口杀进程）。注意：本机 `NoDefaultCurrentDirectoryInExePath=1`，在 cmd 里须敲 `.\stop.bat`（裸名找不到）；bat 文件必须是 **GBK 编码**（这台机器中文 cmd 解析 UTF-8 bat 会错乱，见 DECISIONS.md）。
