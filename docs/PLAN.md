@@ -7,13 +7,13 @@
 | 阶段 | 任务 | 状态 | 完成日期 | 备注 |
 |---|---|---|---|---|
 | 0 | CLAUDE.md / docs/PLAN.md / docs/DECISIONS.md | ☑ | 2026-12-31 | 持续开发机制就位 |
-| 0 | package.json / vite.config.ts / tsconfig.json / .gitignore | ☐ | | |
-| 0 | npm 安装依赖（three 精确锁定 0.188.0） | ☐ | | |
-| 0 | index.html（viewport/apple meta + 手势禁用） | ☐ | | |
-| 0 | src/main.ts / src/engine/Engine.ts / src/engine/input/GestureBlock.ts | ☐ | | |
-| 0 | src/ui/Panels.ts + styles.css（标题页 + 点击开始） | ☐ | | |
-| 0 | git init + 初始提交 | ☐ | | |
-| 0 | **验收**：平板访问 http://电脑IP:5173 看到旋转立方体；手势全禁；?debug 出 eruda；Android 返回键=暂停 | ☐ | | 需用户平板配合 |
+| 0 | package.json / vite.config.ts / tsconfig.json / .gitignore | ☑ | 2026-12-31 | TS7 需 paths 用相对路径（无 baseUrl） |
+| 0 | npm 安装依赖（three 精确锁定 0.188.0） | ☑ | 2026-12-31 | ffmpeg-static 装不上（网络），用系统 ffmpeg 8.0.1 替代，见 DECISIONS.md |
+| 0 | index.html（viewport/apple meta + 手势禁用） | ☑ | 2026-12-31 | |
+| 0 | src/main.ts / src/engine/Engine.ts / src/engine/input/GestureBlock.ts | ☑ | 2026-12-31 | tsc 通过；build 通过（eruda 有 eval 警告，正常） |
+| 0 | src/ui/Panels.ts + styles.css（标题页 + 点击开始） | ☑ | 2026-12-31 | |
+| 0 | git init + 初始提交 | ☑ | 2026-12-31 | main 分支 |
+| 0 | **验收**：平板访问 http://电脑IP:5173 看到旋转立方体；手势全禁；?debug 出 eruda；Android 返回键=暂停 | ☐ | | 电脑 IP 候选：172.18.63.175 / 192.168.100.1 / 192.168.56.103（平板能连上哪个取决于与电脑同一网络） |
 | 1 | scripts/build-placeholder-atlas.mjs（占位图集 + atlas.json/blocks.json/图标，契约同正式脚本） | ☐ | | |
 | 1 | src/engine/voxel/{VoxelTypes,BlockRegistry,Atlas}.ts | ☐ | | |
 | 1 | src/engine/voxel/World.ts | ☐ | | |
@@ -200,4 +200,4 @@ interface Scheduler { apply(s, g, now): WordState; due(list, now): WordState[] }
 
 ## 下一步
 
-在平板上验收阶段 0（打开 http://<电脑IP>:5173 看旋转立方体、手势禁用、返回键行为），通过后开始阶段 1：体素世界渲染（占位图集脚本 → VoxelTypes/World/ChunkMesher）。
+阶段 0 代码完成待平板验收；验收通过后开始阶段 1：体素世界渲染（scripts/build-placeholder-atlas.mjs → VoxelTypes/BlockRegistry/Atlas → World → TerrainGen → ChunkMesher → ChunkManager → Sky 初版）。
