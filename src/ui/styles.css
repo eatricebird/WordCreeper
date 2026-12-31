@@ -135,11 +135,12 @@ body {
   pointer-events: none;
 }
 
-/* ---- 触屏手势层（在 HUD 按钮之下）---- */
+/* ---- 触屏手势层（在 HUD 按钮之下，z-index 5；按钮 20 才能收到点击）---- */
 #touch-layer {
   position: absolute;
   inset: 0;
   touch-action: none;
+  z-index: 5;
 }
 
 /* ---- 准星 ---- */
@@ -152,6 +153,7 @@ body {
   transform: translate(-50%, -50%);
   mix-blend-mode: difference;
   pointer-events: none;
+  z-index: 20;
 }
 .crosshair::before,
 .crosshair::after {
@@ -183,6 +185,7 @@ body {
   border-radius: 50%;
   display: none;
   pointer-events: none;
+  z-index: 20;
 }
 
 /* ---- 快捷栏 ---- */
@@ -196,6 +199,7 @@ body {
   padding: 3px;
   background: rgba(0, 0, 0, 0.35);
   border: 2px solid rgba(0, 0, 0, 0.55);
+  z-index: 20;
 }
 .hotbar-slot {
   width: 44px;
@@ -227,6 +231,7 @@ body {
   background: rgba(255, 255, 255, 0.12);
   opacity: 0.45;
   pointer-events: none;
+  z-index: 6;
 }
 .joy-knob {
   position: absolute;
@@ -251,6 +256,7 @@ body {
   color: rgba(255, 255, 255, 0.85);
   font-size: 26px;
   touch-action: none;
+  z-index: 20;
 }
 .ctl-btn.active {
   background: rgba(255, 255, 255, 0.4);
