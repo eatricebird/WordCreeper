@@ -16,12 +16,16 @@ const SPRINT_MS = 300;
 
 type Role = 'move' | 'look';
 
+/** 触屏按钮共享状态：Hud 写、TouchControls/main 读（解耦创建顺序） */
+export interface TouchState {
+  jumpHeld: boolean;
+  sneak: boolean;
+  sprint: boolean;
+}
+
 export class TouchControls {
   /** 摇杆向量（未触摸为 0） */
   readonly joyVec = { x: 0, y: 0 };
-  touchJump = false;
-  touchSneak = false;
-  touchSprint = false;
 
   private readonly pointers = new Map<number, Role>();
   private lookId: number | null = null;
@@ -37,6 +41,7 @@ export class TouchControls {
     private readonly input: InputState,
     private readonly layer: HTMLDivElement,
     private readonly joyUi: { base: HTMLDivElement; knob: HTMLDivElement },
+    private readonly state: TouchState,
   ) {
     layer.addEventListener('pointerdown', (e) => this.onDown(e));
     layer.addEventListener('pointermove', (e) => this.onMove(e));
@@ -46,6 +51,12 @@ export class TouchControls {
   }
 
   private onDown(e: PointerEvent): void {
+    // 指针捕获：拖动划过按钮/快捷栏时事件仍派发给本层（PLAN 3.3）
+    try {
+      this.layer.setPointerCapture(e.pointerId);
+    } catch {
+      /* 忽略 */
+    }
     const rect = this.layer.getBoundingClientRect();
     const inJoyZone =
       e.clientX < rect.left + rect.width * JOY_ZONE.w &&
@@ -103,14 +114,14 @@ export class TouchControls {
       if (this.joyVec.y > 0.95) {
         if (this.sprintTimer === null) {
           this.sprintTimer = window.setTimeout(() => {
-            this.touchSprint = this.joyVec.y > 0.9;
+            this.state.sprint = this.joyVec.y > 0.9;
             this.sprintTimer = null;
           }, SPRINT_MS);
         }
       } else if (this.sprintTimer !== null) {
         clearTimeout(this.sprintTimer);
         this.sprintTimer = null;
-        this.touchSprint = false;
+        this.state.sprint = false;
       }
       return;
     }
@@ -135,7 +146,7 @@ export class TouchControls {
         this.joyId = null;
         this.joyVec.x = 0;
         this.joyVec.y = 0;
-        this.touchSprint = false;
+        this.state.sprint = false;
         if (this.sprintTimer !== null) {
           clearTimeout(this.sprintTimer);
           this.sprintTimer = null;

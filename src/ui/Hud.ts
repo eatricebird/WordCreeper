@@ -1,4 +1,5 @@
 import type { InputState } from '../engine/input/InputState';
+import type { TouchState } from '../engine/input/TouchControls';
 
 /** 快捷栏初始内容（创造式无限方块；正式物品栏阶段 3+ 再做） */
 export const HOTBAR_BLOCKS = [
@@ -27,6 +28,7 @@ export class Hud {
     root: HTMLElement,
     input: InputState,
     isTouch: boolean,
+    touchState: TouchState,
   ) {
     // 十字准星
     const cross = document.createElement('div');
@@ -56,7 +58,9 @@ export class Hud {
     root.appendChild(bar);
     this.setSelected(0);
 
-    if (!isTouch) return;
+    if (!isTouch) {
+      return;
+    }
 
     // ---- 触屏专属 ----
     this.joyBase = document.createElement('div');
@@ -71,11 +75,11 @@ export class Hud {
     jump.textContent = '⤒';
     jump.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      this.touchJump = true;
+      touchState.jumpHeld = true;
       jump.classList.add('active');
     });
     const jumpUp = () => {
-      this.touchJump = false;
+      touchState.jumpHeld = false;
       jump.classList.remove('active');
     };
     jump.addEventListener('pointerup', jumpUp);
@@ -87,8 +91,8 @@ export class Hud {
     this.sneakBtn.textContent = '⇣';
     this.sneakBtn.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      this.touchSneak = !this.touchSneak;
-      this.sneakBtn.classList.toggle('active', this.touchSneak);
+      touchState.sneak = !touchState.sneak;
+      this.sneakBtn.classList.toggle('active', touchState.sneak);
     });
     root.appendChild(this.sneakBtn);
 
@@ -101,9 +105,6 @@ export class Hud {
     });
     root.appendChild(pause);
   }
-
-  touchJump = false;
-  touchSneak = false;
 
   setSelected(i: number): void {
     this.selected = i;

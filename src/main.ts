@@ -69,9 +69,19 @@ new Sky(engine.scene);
 // ---- 输入：统一 InputState，键鼠/触屏各自维护状态，每帧合并 ----
 const input = createInputState();
 const isTouch = isTouchDevice();
-const hud = new Hud(document.getElementById('ui')!, input, isTouch);
+const touchState = { jumpHeld: false, sneak: false, sprint: false };
+const hud = new Hud(document.getElementById('ui')!, input, isTouch, touchState);
 const keyboard = new KeyboardMouse(input, engine.renderer.domElement, !isTouch);
 let touch: TouchControls | null = null;
+if (isTouch) {
+  const layer = document.createElement('div');
+  layer.id = 'touch-layer';
+  document.getElementById('ui')!.appendChild(layer);
+  touch = new TouchControls(input, layer, {
+    base: hud.joyBase,
+    knob: hud.joyKnob,
+  }, touchState);
+}
 
 // ---- 世界（点击开始前在后台构建）----
 const ISLAND_SEED = 20260101;
@@ -124,10 +134,9 @@ engine.hooks.fixedUpdate = (dt) => {
   const keyActive = keyboard.keyMove.x !== 0 || keyboard.keyMove.y !== 0;
   const moveX = keyActive ? keyboard.keyMove.x : (touch?.joyVec.x ?? 0);
   const moveZ = keyActive ? keyboard.keyMove.y : (touch?.joyVec.y ?? 0);
-  player.sneaking = keyboard.keySneak || (touch?.touchSneak ?? false);
-  player.sprinting =
-    keyboard.keySprint || ((touch?.touchSprint ?? false) && moveZ > 0.5);
-  const jump = keyboard.keyJump || (touch?.touchJump ?? false);
+  player.sneaking = keyboard.keySneak || touchState.sneak;
+  player.sprinting = keyboard.keySprint || (touchState.sprint && moveZ > 0.5);
+  const jump = keyboard.keyJump || touchState.jumpHeld;
   stepPlayer(world, worldRegistry!, player, moveX, moveZ, jump, dt);
 };
 
@@ -173,7 +182,8 @@ if (debug) {
     const pos = player
       ? `${player.x.toFixed(1)},${player.y.toFixed(1)},${player.z.toFixed(1)}`
       : '-';
-    hudEl.textContent = `calls ${info.calls} | tris ${info.triangles} | fps ${fps} | ${pos}`;
+    const joy = touch ? `${touch.joyVec.x.toFixed(1)},${touch.joyVec.y.toFixed(1)}` : '-';
+    hudEl.textContent = `calls ${info.calls} | tris ${info.triangles} | fps ${fps} | ${pos} | joy ${joy} j${touchState.jumpHeld ? 1 : 0}s${touchState.sneak ? 1 : 0}`;
   }, 500);
 }
 
@@ -188,15 +198,6 @@ const title = createTitleScreen({
       if (!player) {
         player = spawnPlayer(world);
         interact = new Interact(world, built.registry, player, highlight);
-        if (isTouch) {
-          const layer = document.createElement('div');
-          layer.id = 'touch-layer';
-          document.getElementById('ui')!.appendChild(layer);
-          touch = new TouchControls(input, layer, {
-            base: hud.joyBase,
-            knob: hud.joyKnob,
-          });
-        }
       }
     } catch (err) {
       alert(`世界加载失败：${String(err)}`);
