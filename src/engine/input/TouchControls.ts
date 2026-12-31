@@ -11,7 +11,7 @@ const JOY_ZONE = { w: 0.4, h: 0.55 }; // 左 40% × 下 55%
 const JOY_RADIUS = 60; // 拖满 = 全速
 const DEAD_ZONE = 0.08;
 const SENS = 0.0045; // rad/px
-const TAP_MS = 200;
+const TAP_MS = 250;
 const DRAG_PX = 10;
 const SPRINT_MS = 300;
 
@@ -83,8 +83,10 @@ export class TouchControls {
     this.lookStart = { x: e.clientX, y: e.clientY, t: performance.now() };
     this.lookDragged = false;
     this.digTimer = window.setTimeout(() => {
-      if (this.lookId === e.pointerId && !this.isReleased(e.pointerId)) {
-        this.input.digHeld = true; // 长按开始挖掘；拖动不中断（PLAN 3.3）
+      // 真实 MC 基岩版语义：拖动过 = 视角手势，挖掘意图作废；
+      // 只有"按住且未拖动"才进入挖掘。挖掘开始后允许边挖边转（目标跟准星）。
+      if (this.lookId === e.pointerId && !this.isReleased(e.pointerId) && !this.lookDragged) {
+        this.input.digHeld = true;
       }
       this.digTimer = null;
     }, TAP_MS);
