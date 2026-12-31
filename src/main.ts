@@ -244,6 +244,8 @@ const title = createTitleScreen({
         if (debug) {
           (window as unknown as Record<string, unknown>).__hand = handView;
           (window as unknown as Record<string, unknown>).__renderer = engine.renderer;
+          (window as unknown as Record<string, unknown>).__sky = sky;
+          (window as unknown as Record<string, unknown>).__engine = engine;
         }
       }
     } catch (err) {

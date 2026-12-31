@@ -39,7 +39,7 @@
 | 3 | src/engine/render/HandView.ts（手持方块） | ☑ | 2026-12-31 | 第二场景 clearDepth 叠绘；按面 UV + 面明暗；走路摆动 + 挖掘连挥 |
 | 3 | src/ui/Hud.ts 扩展（快捷栏图标） | ☑ | 2026-12-31 | 图标官方(/assets/mc/)优先占位(/assets/icons/)回退；按钮接 ui.button.click |
 | 3 | tests/atlas.spec.ts | ☑ | 2026-12-31 | 图集契约 5 用例（尺寸/不重叠/引用完整/方块齐全/png 存在），官方与占位都过 |
-| 3 | **验收**：草绿草边/玻璃透明；脚步挖掘声；云飘；手持摆动；静音不报错 | ☐ | | 无头浏览器已确认官方纹理生效（草/土/云）+ 手持方块绘制进缓冲（合成呈现需 MuMu 真机验证）；**音效需 MuMu 实测** |
+| 3 | **验收**：草绿草边/玻璃透明；脚步挖掘声；云飘；手持摆动；静音不报错 | ☐ | | 复测 16/17 过（挖掘/放置音效、出水跳、玻璃白框、手持全 PASS）。唯一 NG"太阳消失"根因已定位：**首轮构建漏拷 sun.png**（空贴图在加法混合下不可见，最初的"黑方块"同根因），已修复并在页面像素级验证渲染成功，待用户抬头复看一次 |
 | 4 | scripts/import-raz.mjs（Excel → 每级一个 raz/<level>.json + index.json） | ☐ | | |
 | 4 | src/words/types.ts + parseDeck.ts（共享解析器） | ☐ | | |
 | 4 | src/words/WordBank.ts + DeckImport.ts（deck 注册/多选/自定义导入导出） | ☐ | | |
