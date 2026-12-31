@@ -1,0 +1,29 @@
+{
+  "name": "minecraft-word-island",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "dexie": "4.4.7",
+    "simplex-noise": "4.0.3",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "adm-zip": "0.7.2",
+    "eruda": "3.4.3",
+    "pngjs": "7.0.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.6",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.1.2",
+    "xlsx": "0.18.5"
+  }
+}

@@ -1,0 +1,203 @@
+# 《Minecraft 单词岛》实施计划
+
+> 本文件是**跨会话推进的单一事实来源**。开始工作前：读进度表 → 从第一个 ☐ 继续完成 → 完成后打 ☑ 写日期 → 更新末尾"下一步"。
+
+## 进度表
+
+| 阶段 | 任务 | 状态 | 完成日期 | 备注 |
+|---|---|---|---|---|
+| 0 | CLAUDE.md / docs/PLAN.md / docs/DECISIONS.md | ☑ | 2026-12-31 | 持续开发机制就位 |
+| 0 | package.json / vite.config.ts / tsconfig.json / .gitignore | ☐ | | |
+| 0 | npm 安装依赖（three 精确锁定 0.188.0） | ☐ | | |
+| 0 | index.html（viewport/apple meta + 手势禁用） | ☐ | | |
+| 0 | src/main.ts / src/engine/Engine.ts / src/engine/input/GestureBlock.ts | ☐ | | |
+| 0 | src/ui/Panels.ts + styles.css（标题页 + 点击开始） | ☐ | | |
+| 0 | git init + 初始提交 | ☐ | | |
+| 0 | **验收**：平板访问 http://电脑IP:5173 看到旋转立方体；手势全禁；?debug 出 eruda；Android 返回键=暂停 | ☐ | | 需用户平板配合 |
+| 1 | scripts/build-placeholder-atlas.mjs（占位图集 + atlas.json/blocks.json/图标，契约同正式脚本） | ☐ | | |
+| 1 | src/engine/voxel/{VoxelTypes,BlockRegistry,Atlas}.ts | ☐ | | |
+| 1 | src/engine/voxel/World.ts | ☐ | | |
+| 1 | src/game/TerrainGen.ts（simplex 岛屿 + 树 + 矿脉） | ☐ | | |
+| 1 | src/engine/voxel/ChunkMesher.ts（面剔除 + 面明暗 + 顶点 AO + sRGB） | ☐ | | |
+| 1 | src/engine/voxel/ChunkManager.ts | ☐ | | |
+| 1 | src/engine/render/Sky.ts 初版（背景 + 雾） | ☐ | | |
+| 1 | **验收**：草顶亮/侧暗/树底 AO；雾化；挖一块邻面正确；calls ≤ 150、60fps | ☐ | | |
+| 2 | src/engine/input/{InputState,KeyboardMouse}.ts | ☐ | | |
+| 2 | src/engine/input/TouchControls.ts（摇杆/视角/点按放/长按挖，多指） | ☐ | | |
+| 2 | src/engine/physics/PlayerPhysics.ts（AABB/上步/跳跃） | ☐ | | |
+| 2 | src/engine/voxel/Raycast.ts（DDA） | ☐ | | |
+| 2 | src/game/{Player,Interact,GameLoop}.ts | ☐ | | |
+| 2 | src/engine/render/{BlockHighlight,BreakOverlay}.ts | ☐ | | |
+| 2 | src/ui/Hud.ts（摇杆/按钮/快捷栏/准星） | ☐ | | |
+| 2 | tests/raycast.spec.ts + tests/playerPhysics.spec.ts | ☐ | | |
+| 2 | **验收**：边跑边转；跳 1 格；长按裂纹并碎；点按放置；PC 通；切后台位置不变 | ☐ | | |
+| 3 | scripts/extract-mc-assets.mjs（读 jar 解纹理/音效） | ☐ | | 需用户先装 MC Java 版 |
+| 3 | scripts/build-atlas.mjs（染色/叠加/图集/图标） | ☐ | | |
+| 3 | scripts/convert-sounds.mjs（ogg → ogg+m4a 双格式） | ☐ | | |
+| 3 | src/engine/audio/Sfx.ts（Web Audio） | ☐ | | |
+| 3 | src/engine/render/Sky.ts 完整（太阳/月亮/云/昼夜） | ☐ | | |
+| 3 | src/engine/render/HandView.ts（手持方块） | ☐ | | |
+| 3 | src/ui/Hud.ts 扩展（快捷栏图标） | ☐ | | |
+| 3 | tests/atlas.spec.ts | ☐ | | |
+| 3 | **验收**：草绿草边/玻璃透明；脚步挖掘声；云飘；手持摆动；静音不报错 | ☐ | | |
+| 4 | scripts/import-raz.mjs（Excel → 每级一个 raz/<level>.json + index.json） | ☐ | | |
+| 4 | src/words/types.ts + parseDeck.ts（共享解析器） | ☐ | | |
+| 4 | src/words/WordBank.ts + DeckImport.ts（deck 注册/多选/自定义导入导出） | ☐ | | |
+| 4 | src/words/Scheduler.ts（Leitner/SM-2 + 行为评分推断） | ☐ | | |
+| 4 | src/words/{Tts,WordOreSpawner,Quiz}.ts | ☐ | | |
+| 4 | src/store/{Emitter,SettingsStore,ProgressStore,SaveStore}.ts | ☐ | | SaveStore 部分可能提前到阶段 2 |
+| 4 | src/ui/{QuizCard,LetterTiles}.ts + Panels 扩展（词库/进度/设置页） | ☐ | | |
+| 4 | tests/{parseDeck,scheduler,wordBank,rle,importRaz}.spec.ts | ☐ | | |
+| 4 | **验收**：多选词库只出选中级别词；自定义 Excel 导入；词矿/TTS/面板正常；重开保留 | ☐ | | |
+| 5 | vite-plugin-pwa + manifest + SW 按需缓存词库 | ☐ | | |
+| 5 | Panels 安装引导 + 离线指示；SaveStore 导出/导入；性能模式 | ☐ | | |
+| 5 | **验收**：飞行模式从主屏幕启动可完整游玩；导出→清数据→导入恢复 | ☐ | | |
+
+---
+
+## 1. 目标与需求
+
+给自家孩子的浏览器版"像 MC 的体素世界 + RAZ 单词系统"。**Android 平板优先，iPad 兼顾**；MVP 先"能走能挖像 Minecraft"，单词系统第二步。画面/玩法与官方 Minecraft 重合度越高越好。
+
+## 2. 一页总览
+
+| 阶段 | 产出 | 验收一句话 | 会话数 |
+|---|---|---|---|
+| 0 脚手架 | Vite+TS+three 空场景，平板局域网可访问 | 平板看到旋转立方体，浏览器手势全禁 | 1 |
+| 1 体素渲染 | 128×128×64 固定小岛、图集、面剔除、MC 明暗+AO | 草顶亮/侧面暗/角落有 AO，60fps | 3–4 |
+| 2 控制与物理 | 第一人称、摇杆/键鼠、AABB 物理、DDA 挖/放、裂纹、线框 | 平板上走、跳、挖、放都顺手，PC 同样可玩 | 4–5 |
+| 3 MC 氛围 | 官方纹理/音效管线、天空云、手持方块、快捷栏 | 第一眼"这就是 MC"，有脚步/挖掘声 | 3–4 |
+| 4 单词系统 | 词库多选 + 自定义词库导入、调度器、词矿、答题卡、字母块、TTS、家长面板 | 挖到词矿只出选中级别的词；自定义 Excel 能导入 | 6–7 |
+| 5 PWA 与打磨 | SW 离线缓存 + manifest、存档导出/导入、性能模式 | 平板断网后从主屏幕启动仍能玩 | 2 |
+
+## 3. 技术栈
+
+| 包 | 版本 | 用途 | 备注 |
+|---|---|---|---|
+| `three` | **0.188.0 精确锁定** | 渲染 | 禁止 `^` |
+| `simplex-noise` | 4.0.3 | 地形噪声 | 带 seed |
+| `dexie` | 4.4.7 | IndexedDB | 存档/进度/自定义词库 |
+| `vite-plugin-pwa` | 最新稳定 | SW + manifest | 阶段 5 |
+| `vite` | 8.4.6 | 构建 | 冲突退回 `vite@7` |
+| `typescript` | 7.1.2（冲突退 ~5.9） | 类型 | |
+| `vitest` | 5.1.2 | 单测 | 只测纯函数 |
+| `pngjs` | 7.0.0 | 图集拼装 | 纯 JS |
+| `adm-zip` | 0.7.2 | 读 jar | |
+| `ffmpeg-static` | 5.3.0 | 音效转码 | 下载慢可 winget 装 ffmpeg，脚本读 `FFMPEG` 环境变量 |
+| `xlsx` | 0.18.5 | 读 Excel | RAZ 导入 + 自定义词库共用 |
+| `eruda` | 3.4.3 | 页内控制台 | `?debug` 动态 import，备用 |
+
+**不引入**：React/R3F、cannon-es。
+
+## 4. 运行架构
+
+无后端。开发期 `npm run dev` + 平板连 `http://电脑IP:5173`；**正式运行 = `npm run build` → PWA，平板"添加到主屏幕"断网可玩**。`file://` 直接打开会跨域失败，必须 HTTP。
+
+## 5. 平板触屏方案（Android 优先）
+
+**默认操控**：居中准星 + 右侧"点按=放置（<200ms 未拖动）、长按=挖掘（200ms 定时器触发）"；左下虚拟摇杆（热区左 35% × 下 50%，死区 0.15，推顶 0.3s 疾跑）；跳跃按住持续跳；潜行点按切换；多指 `Map<pointerId, Role>` 可边跑边转；灵敏度 0.0045 rad/px，俯仰 ±89°。
+
+**布局**：摇杆左下（120/56px）、跳跃右下 76px、潜行 64px、快捷栏底部 9×48px、准星 16px、破坏进度准星下方 24px；竖屏提示旋转。
+
+**手势禁用**：meta `user-scalable=no viewport-fit=cover` + apple 元信息；CSS `touch-action:none; overscroll-behavior:none; user-select:none; -webkit-touch-callout:none; height:100dvh`；JS `touchmove(passive:false)/gesturestart/gesturechange/dblclick/contextmenu` 全 preventDefault；"点击开始"内 `audioCtx.resume()` → `requestFullscreen()` → `wakeLock`（全 try/catch）；监听 `resize + visualViewport.resize`。
+
+**平台差异**：Android 原生 ogg / iPad 需 m4a；Android 调试 `chrome://inspect` 为主；Android 返回键 `popstate` 拦截为暂停；Safari UA 伪装 → 只信 `maxTouchPoints`；iPad IndexedDB 7 天不访问可能被清 → 导出/导入兜底。
+
+**性能预算**：`min(dpr,2)`；draw call ≤ 150（16³ cell 一个 mesh）；三角形 ≤ 400k；单 cell 重建 ≤ 5ms；每帧零分配；`?debug` 显示 renderer.info + FPS。
+
+## 6. 关键实现要点
+
+### 体素渲染（阶段 1）
+- `World`：`Uint8Array`，index = `x + z*sx + y*sx*sz`，越界 → Air，`set` 发 `blockChanged`
+- `ChunkMesher`：面剔除（邻居透明才出面）+ 面明暗（顶 1.0 / 底 0.5 / Z 0.8 / X 0.6）+ 顶点 AO（0fps 算法，系数 [0.45,0.65,0.85,1.0]，`ao[0]+ao[3] > ao[1]+ao[2]` 翻转对角线）+ **sRGB 修正 `pow(shade, 2.2)`** → 不透明/透明两份 geometry
+- 图集：256×256，UV 半像素内缩 `0.5/256` 防渗色；`NearestFilter`、`generateMipmaps=false`、`SRGBColorSpace`
+- 地形：simplex 高度图 + 径向衰减；海平面 14；草/3 层土/石/y=0 基岩；橡树；矿脉
+
+### 控制/物理（阶段 2）
+- MC 常量：AABB 0.6×1.8（潜行 1.5）、眼高 1.62、步行 4.317、疾跑 5.612、潜行 1.295、跳跃初速 8.4（≈1.25 格）、重力 32、上步 0.6
+- 徒手硬度：草 0.6s、土 0.75、沙/砾 0.75、木 1.2、叶 0.3、玻璃 0.5、石 1.5、矿 2.0、基岩 ∞
+- DDA（Amanatides-Woo）距离 ≤ 5；高亮线框 1.002 放大；裂纹 `destroy_stage_0..9`
+
+### MC 氛围（阶段 3）
+- 纹理管线：jar `textures/block/*.png` → 裁首帧（water_still 16×512）→ 染色（grass_top `#91BD59`、leaves `#77AB2F`、water `#3F76E4`）→ overlay 合成（grass_side）→ 图集 + blocks.json + 32×32 等距图标
+- 音效：`block.{stone,grass,gravel,sand,wood,glass}.hit/break/place/step`、`ui.click`、`entity.experience_orb.pickup`、`entity.player.levelup`、`block.note_block.bass`；挖掘每 0.25s hit；双格式输出
+- Sky：太阳/月亮 quad、clouds.png y=128 半透明平面平移、10 分钟昼夜；HandView：第二 Scene `autoClear=false + clearDepth()`
+
+### 单词系统（阶段 4）
+- **Deck 模型**：`raz:<LEVEL>` 内置 29 个 + `custom:<uuid>` 用户多个；`activeDeckIds` 多选，空 = 纯 MC 模式不出词矿；调度器只看并集
+- `WordEntry`: `{ id, word, deckId, level?, phonetic?, pos?, defZh?, defZhFull?, isPhrase, source }`
+- Excel 脏数据清洗：`"ago ad"` 尾部词性剥离（164 处）；54% 释义 `-` → 详细版词典释义兜底（首行首义项）；多行释义拆 `{pos, zh}`；739 短语标记 isPhrase 跳过拼写
+- 调度：aa–D 用 3 盒 Leitner（间隔 0/2/7 天）；E+ 用简化 SM-2；自定义词库按词长粗分（≤4 字母 Leitner）；评分行为推断：首答对 <4s=2、重试对=1、错/看答案=0；每日新词 ≤10、复习 ≤20
+- 题型：aa–D 听音选图/看图选词；D–M 听音选词/看图选词；J+ 字母块拼写+填空；无 defZh 降级听音选词
+- 词矿触发：累计挖 8 个石类方块，或距上次答题 >3 分钟且有到期词；玩家前方 3–6 格眼高实心面
+- TTS：`speechSynthesis` `lang='en-US'`，`voiceschanged` 监听，onerror 降级显示文本
+- 答题卡：≥64px 大按钮；答错灰掉该选项重试，两次错后展示答案并朗读；答对 = 矿碎 + 经验音 + 字母粒子；**答题时物理暂停、触摸层禁用**
+
+### PWA（阶段 5）
+`vite-plugin-pwa` `registerType:'autoUpdate'`；预缓存 `**/*.{js,css,png,json,m4a,ogg}`；`raz/*.json` 走运行时 CacheFirst（勾选过的级别才缓存）；manifest `display:standalone, orientation:landscape, theme_color:#78a7ff`；`controllerchange` 提示刷新；`beforeinstallprompt` 安装横幅。
+
+### 存档（Dexie）
+表：`decks`（自定义 deck）/ `progress`（WordState）/ `world`（seed+玩家+RLE chunks）/ `settings` / `log`（答题记录）。每 30s + `visibilitychange` 自动保存；导出/导入 JSON（世界+进度+自定义词库打包）。
+
+## 7. 项目结构
+
+```
+├─ index.html / vite.config.ts / tsconfig.json / package.json / .gitignore
+├─ CLAUDE.md / docs/{PLAN,DECISIONS}.md
+├─ scripts/{extract-mc-assets,build-atlas,build-placeholder-atlas,convert-sounds,import-raz}.mjs
+├─ mc_assets_raw/（git 忽略）
+├─ public/{assets/mc/（忽略）, assets/icons/, words/（忽略）, manifest.webmanifest}
+├─ src/
+│  ├─ main.ts
+│  ├─ engine/
+│  │  ├─ Engine.ts
+│  │  ├─ input/{InputState,KeyboardMouse,TouchControls,GestureBlock}.ts
+│  │  ├─ voxel/{VoxelTypes,BlockRegistry,Atlas,World,ChunkMesher,Raycast,ChunkManager}.ts
+│  │  ├─ physics/PlayerPhysics.ts
+│  │  ├─ audio/Sfx.ts
+│  │  └─ render/{Sky,BlockHighlight,BreakOverlay,HandView}.ts
+│  ├─ game/{Game,Player,TerrainGen,Interact,GameLoop}.ts
+│  ├─ words/{types,parseDeck,WordBank,DeckImport,Scheduler,Quiz,Tts,WordOreSpawner}.ts
+│  ├─ store/{Emitter,SettingsStore,ProgressStore,SaveStore}.ts
+│  └─ ui/{Hud,QuizCard,LetterTiles,Panels,styles.css}
+└─ tests/…
+```
+
+核心契约（`Block` 用 `as const` 对象，`isolatedModules` 安全）：
+
+```ts
+export const Block = { Air: 0, Grass: 1, Dirt: 2, Stone: 3, Cobblestone: 4, Sand: 5, Gravel: 6,
+  OakLog: 7, OakLeaves: 8, OakPlanks: 9, Glass: 10, Bedrock: 11, CoalOre: 12, IronOre: 13,
+  DiamondOre: 14, Water: 15, WordOre: 16 } as const;
+export type Block = typeof Block[keyof typeof Block];
+
+interface BlockDef { id: Block; name: string; textures: { top; side; bottom }; solid: boolean;
+  transparent: boolean; hardness: number; sound: SoundGroup }
+
+raycastVoxel(w, o, d, maxDist): { x,y,z,nx,ny,nz } | null
+stepPlayer(p: PlayerState, input: MoveInput, yaw: number, w: World, dt: number): void
+interface InputState { move:{x,y}; lookDelta:{x,y}; jump; sneak; sprint; digHeld; placePressed; hotbar; pausePressed }
+type Grade = 0|1|2
+interface WordState { id; level?; box: 0|1|2|3; interval; ease; reps; lapses; dueAt; lastGrade? }
+interface Scheduler { apply(s, g, now): WordState; due(list, now): WordState[] }
+```
+
+## 8. Excel 数据（已确认的实际格式）
+
+`【45】RAZ所有级别单词_精简版.xlsx`：31 sheet = 29 级别（`AA…Z2`，白名单过滤）+ 2 个汇总（排除）。列 `序号|单词|音标|课本释义`，第 1 行标题、第 2 行表头。13,444 词；54% 释义为 `-` → 读 `…详细版….xlsx` 的词典释义列兜底；`"ago ad"` 型脏词 164 个 → 剥词性；多词短语 739 个；级别内无重复。输出 `public/words/raz/<level>.json` + `index.json`。
+
+## 9. 验证方案
+
+- **开发**：PC `ipconfig` 记 IPv4 → `npm run dev` → 防火墙放行专用网络 → Android USB 调试 + `chrome://inspect`（主调试）；iPad `?debug` eruda（回归）
+- **每阶段 smoke test** 见进度表各行"验收"
+- **单测（Vitest）**：raycast（命中/法线/截断/起点在方块内）、playerPhysics（上步 0.6 可 0.7 不可、跳高 1.25、步长一致性、不穿墙）、rle（往返）、importRaz/parseDeck（别名/归一化/词性剥离/释义拆分/去重/诊断）、scheduler（盒迁移/间隔/队列/调度器选择）、wordBank（并集去重/空选/级联删除）、atlas（UV 越界/尺寸/重名）
+
+## 10. 风险速查
+
+音频手势/Ogg（高）→ 开始解锁 + 双格式 + 静音降级；IndexedDB 被清（高）→ 自动存档 + 导出导入 + 主屏幕；Pointer Lock 不可靠（高）→ 触屏方案 + maxTouchPoints；Android 返回手势（中）→ popstate 拦截；WebGL 上下文丢失（中）→ preventDefault + 遮罩 + 恢复；低端 Android 性能（中）→ 性能模式；MC/RAZ 版权（中）→ 资源与词库全 gitignore、不推公开仓库；Vite8/TS7 过新（低）→ 退 vite@7 / ts@5.9；范围蔓延（低）→ 合成/生物/无限世界不进 MVP。
+
+---
+
+## 下一步
+
+在平板上验收阶段 0（打开 http://<电脑IP>:5173 看旋转立方体、手势禁用、返回键行为），通过后开始阶段 1：体素世界渲染（占位图集脚本 → VoxelTypes/World/ChunkMesher）。

@@ -1,0 +1,37 @@
+# Minecraft 单词岛
+
+浏览器版 Minecraft 风格体素世界 + RAZ 背单词游戏。给自家孩子玩，**不发布**。
+
+## 开始工作前（必读）
+
+1. 读 `docs/PLAN.md` —— 完整实施计划 + 进度表。**从进度表第一个未完成项（☐）继续**，完成一项打 ☑ 并写日期。
+2. 需要拍板时先查 `docs/DECISIONS.md` —— 已有决策不要重新讨论；做了新决策（尤其是偏离计划的）必须追加进去。
+3. 更新 PLAN.md 末尾的"下一步"（永远保持只有一行，指向当前/下一个任务）。
+
+## 硬约束（不要违反）
+
+- **Android 平板优先**，iPad 兼顾但不强求；通用方案优先，必须二选一时选 Android
+- **无后端**：纯静态站点 + PWA 离线；数据全在 IndexedDB / localStorage
+- **不引入 React / R3F**；不引入 cannon-es 等物理引擎（自写体素 AABB）；UI 用原生 DOM
+- **three.js 精确锁定版本**（见 package.json，禁止 `^`），升级需记录到 DECISIONS.md
+- **MC 官方资源与 RAZ 词库不进 git**：`mc_assets_raw/`、`public/assets/mc/`、`public/words/`、`*.xlsx` 已在 .gitignore
+- 自用项目，**不推公开仓库**
+- 触屏检测只用 `navigator.maxTouchPoints > 0`，不信任 UA（iPad Safari 会伪装成 Mac）
+- 物理固定步长（1/120 累加器，dt 上限 0.1s），渲染走 rAF
+- 音频必须在用户手势（"点击开始"）后解锁；`decodeAudioData` 失败要静音降级不崩溃
+
+## 收尾流程（每个工作阶段结束）
+
+1. 跑 PLAN.md 里该阶段的 smoke test（Android 平板必过，iPad 回归）
+2. 更新 PLAN.md 进度表（☑ + 日期）和"下一步"
+3. 有新决策 → 追加 DECISIONS.md
+4. `git commit`，信息格式 `phase-N: 简述`
+
+## 常用命令
+
+```bash
+npm run dev        # 开发服务器（LAN 可访问，平板连 http://<电脑IP>:5173）
+npm run build      # 类型检查 + 构建
+npm test           # Vitest
+npm run typecheck  # 仅 tsc --noEmit
+```
