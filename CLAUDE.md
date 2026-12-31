@@ -25,7 +25,8 @@
 1. 跑 PLAN.md 里该阶段的 smoke test（Android 平板必过，iPad 回归）
 2. 更新 PLAN.md 进度表（☑ + 日期）和"下一步"
 3. 有新决策 → 追加 DECISIONS.md
-4. `git commit`，信息格式 `phase-N: 简述`
+4. 新增/修改的手动测试项 → 同步进 `tests/manual/cases.md`（稳定 ID）；每次验收结果存 `tests/manual/runs/<日期>-<主题>.txt`
+5. `git commit`，信息格式 `phase-N: 简述`
 
 ## 常用命令
 
