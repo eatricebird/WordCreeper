@@ -38,6 +38,12 @@ export class ChunkManager {
 
   /** 由 loadAtlas 的 texture 构建材质并全量构建世界 */
   build(texture: THREE.Texture): void {
+    // 重复 build（新游戏原地重建）会整体换材质，先释放上一组，避免每次漏 3 个材质
+    if (this.materials) {
+      this.materials.opaque.dispose();
+      this.materials.cutout.dispose();
+      this.materials.water.dispose();
+    }
     this.materials = {
       opaque: new THREE.MeshBasicMaterial({ map: texture, vertexColors: true }),
       cutout: new THREE.MeshBasicMaterial({

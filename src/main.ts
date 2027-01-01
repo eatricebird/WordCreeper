@@ -36,7 +36,7 @@ import './ui/styles.css';
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
 /** 构建标记：显示在标题页副标题和 debug HUD，用于确认页面不是缓存的旧代码 */
-const VERSION = 'v9-自动存档';
+const VERSION = 'v10-新游戏修复';
 
 if (debug) {
   const { default: eruda } = await import('eruda');
@@ -339,6 +339,8 @@ async function enterWorld(): Promise<boolean> {
       }
       player = p;
       interact = new Interact(world, built.registry, p, highlight);
+      // 新游戏等路径重建 interact 后补注音效（beginPlay 的注入有 !sfx 守卫不会再走）
+      if (sfx) interact.setSfx(sfx);
     }
     if (!handView) {
       handView = new HandView(built.atlas, built.texture);
@@ -371,10 +373,16 @@ async function beginPlay(): Promise<void> {
   title.hide();
 }
 
-/** 新游戏：清档 → 原地重建世界与玩家（不刷新页面） */
+/** 新游戏第一步：只重建世界。玩家/手持等交给 enterWorld 重建——
+ *  两条入口路径必须共用同一套初始化，否则必然漂移
+ *  （v9 的教训：新游戏直进路径漏设 worldRegistry → 物理循环 null 崩溃、handView 不创建） */
 async function regenerateWorld(): Promise<void> {
   const built = await worldReady;
   if (!world || !chunks) return;
+  // 生成期禁逐块回调：否则 ~15 万次 world.set 全部触发旧链的区块重建、
+  // 水块还会各触发一次全世界水面重建 → 页面冻结数十秒（P4-05 NG 的真凶）。
+  // chunks.build() 会重设 chunk 回调，attachSaveHook 随后照常链上存档钩子
+  world.onBlockChanged = undefined;
   world.data.fill(0);
   currentSeed = randomSeed();
   generateIsland(world, currentSeed);
@@ -384,15 +392,14 @@ async function regenerateWorld(): Promise<void> {
   lastRle = null;
   saveDirty = true;
   lastKey = '';
-  const p = spawnPlayer(world);
-  player = p;
-  interact = new Interact(world, built.registry, p, highlight);
-  if (sfx) interact.setSfx(sfx);
+  player = null;
+  interact = null;
+  // UI 状态归零（enterWorld 只在有存档时恢复快捷栏，新游戏固定回第 1 格）
   hud.setSelected(0);
   keyboard.currentHotbar = 0;
   hud.setDigProgress(0);
-  const def = built.registry.get(HOTBAR_BLOCKS[0].id);
-  if (def) handView?.setBlock(def);
+  const def0 = built.registry.get(HOTBAR_BLOCKS[0].id);
+  if (def0) handView?.setBlock(def0);
 }
 
 // ---- 标题页 / 暂停 ----
@@ -403,9 +410,16 @@ const title = createTitleScreen({
     await beginPlay();
   },
   onNewGame: async () => {
-    await saveStore.clear();
-    await regenerateWorld();
-    await beginPlay();
+    try {
+      await saveStore.clear();
+      await regenerateWorld();
+      if (!(await enterWorld())) return; // enterWorld 已 alert 过，不再二次报警
+      await beginPlay();
+    } catch (err) {
+      // 失败必须可见：v9 的静默 reject 让"卡在生成中"无从排查
+      alert(`新游戏失败：${String(err)}`);
+      throw err;
+    }
   },
 });
 void worldReady.then(
