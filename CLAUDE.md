@@ -4,9 +4,12 @@
 
 ## 开始工作前（必读）
 
+架构约定全文（自动内联）：@docs/ARCHITECTURE.md
+
 1. 读 `docs/PLAN.md` —— 完整实施计划 + 进度表。**从进度表第一个未完成项（☐）继续**，完成一项打 ☑ 并写日期。
 2. 需要拍板时先查 `docs/DECISIONS.md` —— 已有决策不要重新讨论；做了新决策（尤其是偏离计划的）必须追加进去。
 3. 更新 PLAN.md 末尾的"下一步"（永远保持只有一行，指向当前/下一个任务）。
+4. 上面内联的架构约定是**会话启动时的快照**：本会话中 `docs/ARCHITECTURE.md` 若被修改过，改 `src/` 前必须用 Read 重读一次。
 
 ## 硬约束（不要违反）
 
@@ -24,10 +27,11 @@
 ## 收尾流程（每个工作阶段结束）
 
 1. 跑 PLAN.md 里该阶段的 smoke test（Android 平板必过，iPad 回归）
-2. 更新 PLAN.md 进度表（☑ + 日期）和"下一步"
-3. 有新决策 → 追加 DECISIONS.md
-4. 新增/修改的手动测试项 → 同步进 `tests/manual/cases.md`（稳定 ID）；每次验收结果存 `tests/manual/runs/<日期>-<主题>.txt`
-5. **commit / push 只在用户明确要求时做**（信息格式 `phase-N: 简述`）
+2. **架构核查**：本阶段改过 `src/` → 用 arch-review agent（定义在 `.claude/agents/arch-review.md`）审查本次 diff；发现的问题当场修，或记入 PLAN.md 待办
+3. 更新 PLAN.md 进度表（☑ + 日期）和"下一步"
+4. 有新决策 → 追加 DECISIONS.md
+5. 新增/修改的手动测试项 → 同步进 `tests/manual/cases.md`（稳定 ID）；每次验收结果存 `tests/manual/runs/<日期>-<主题>.txt`
+6. **commit / push 只在用户明确要求时做**（信息格式 `phase-N: 简述`）
 
 ## 常用命令
 
