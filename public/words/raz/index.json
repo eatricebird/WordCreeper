@@ -1,0 +1,70 @@
+{
+ "version": 1,
+ "total": 3723,
+ "levels": [
+  {
+   "level": "AA",
+   "deckId": "raz:AA",
+   "file": "raz/AA.json",
+   "count": 432,
+   "withDef": 422,
+   "phrases": 0
+  },
+  {
+   "level": "A",
+   "deckId": "raz:A",
+   "file": "raz/A.json",
+   "count": 494,
+   "withDef": 487,
+   "phrases": 5
+  },
+  {
+   "level": "B",
+   "deckId": "raz:B",
+   "file": "raz/B.json",
+   "count": 476,
+   "withDef": 465,
+   "phrases": 12
+  },
+  {
+   "level": "C",
+   "deckId": "raz:C",
+   "file": "raz/C.json",
+   "count": 491,
+   "withDef": 480,
+   "phrases": 14
+  },
+  {
+   "level": "D",
+   "deckId": "raz:D",
+   "file": "raz/D.json",
+   "count": 463,
+   "withDef": 436,
+   "phrases": 25
+  },
+  {
+   "level": "E",
+   "deckId": "raz:E",
+   "file": "raz/E.json",
+   "count": 454,
+   "withDef": 427,
+   "phrases": 18
+  },
+  {
+   "level": "F",
+   "deckId": "raz:F",
+   "file": "raz/F.json",
+   "count": 461,
+   "withDef": 437,
+   "phrases": 20
+  },
+  {
+   "level": "G",
+   "deckId": "raz:G",
+   "file": "raz/G.json",
+   "count": 452,
+   "withDef": 435,
+   "phrases": 14
+  }
+ ]
+}

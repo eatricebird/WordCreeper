@@ -14,7 +14,7 @@
 - **无后端**：纯静态站点 + PWA 离线；数据全在 IndexedDB / localStorage
 - **不引入 React / R3F**；不引入 cannon-es 等物理引擎（自写体素 AABB）；UI 用原生 DOM
 - **three.js 精确锁定版本**（见 package.json，禁止 `^`），升级需记录到 DECISIONS.md
-- **MC 官方资源与 RAZ 词库不进 git**：`mc_assets_raw/`、`public/assets/mc/`、`public/words/`、`*.xlsx` 已在 .gitignore（远程仓库是公开的，版权内容绝不能推上去）
+- **MC 官方资源与词库 xlsx 源表不进 git**：`mc_assets_raw/`、`public/assets/mc/`、`*.xlsx` 已在 .gitignore；**生成的词库 JSON（`public/words/`）已入库**（用户 2027-01-01 决策，偏离原约束）。远程仓库公开——**不 push 就没有暴露**，push 前必须再确认
 - **git commit / push 必须用户明确要求才执行**——不要每次改动自动提交或推送；用户说"提交"才 commit，说"推送/push"才 push
 - 自用项目，**不推公开仓库**
 - 触屏检测只用 `navigator.maxTouchPoints > 0`，不信任 UA（iPad Safari 会伪装成 Mac）

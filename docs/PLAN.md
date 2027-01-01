@@ -147,7 +147,7 @@
 ├─ CLAUDE.md / docs/{PLAN,DECISIONS}.md
 ├─ scripts/{extract-mc-assets,build-atlas,build-placeholder-atlas,convert-sounds,import-raz}.mjs
 ├─ mc_assets_raw/（git 忽略）
-├─ public/{assets/mc/（忽略）, assets/icons/, words/（忽略）, manifest.webmanifest}
+├─ public/{assets/mc/（忽略）, assets/icons/, words/（词库 JSON 已入库）, manifest.webmanifest}
 ├─ src/
 │  ├─ main.ts
 │  ├─ engine/

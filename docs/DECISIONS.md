@@ -37,3 +37,4 @@
 | 2026-12-31 | 自动保存用 **`setInterval` + visibilitychange/pagehide**，不用 fixedUpdate 计时 | 切后台 rAF 停转，游戏内计时器不走，后台切走的瞬间恰恰最需要保存 | 单一时钟源的简洁性 |
 | 2026-12-31 | 单存档槽 `'main'`，无多槽 | 单孩子自用；槽位 UI 是无谓复杂度 | 多存档/多孩子切换（将来真需要再加槽选择界面） |
 | 2026-12-31 | SaveStore 不写单测（Vitest node 环境无 IndexedDB） | 不为它引 fake-indexeddb 依赖；Dexie 层薄，真正的编解码风险在 Rle.ts（已 10 例覆盖） | Dexie CRUD 的自动化回归（靠 P4 手动用例兜底） |
+| 2027-01-01 | **词库生成 JSON 入库**（`public/words/` 移出 .gitignore；xlsx 源表仍不入库） | 用户决策：新机器/新设备 clone 即用，契约测试不再整组 skip | 原"RAZ 词库不进 git"的版权隔离——远程是公开仓库，**一旦 push 词库即公开**；现有原则"不推公开仓库"必须继续守住 |

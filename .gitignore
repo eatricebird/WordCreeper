@@ -6,8 +6,7 @@ dev-dist/
 mc_assets_raw/
 public/assets/mc/
 
-# RAZ 词库（版权，不入库；词库 JSON 由 xlsx 生成后放这里，同样不入库）
-public/words/
+# RAZ 词库 xlsx 源表（版权，不入库）；生成的词库 JSON 已入库（用户 2027-01-01 决策）
 *.xlsx
 
 # Excel 打开时的锁文件
