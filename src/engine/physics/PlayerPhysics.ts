@@ -47,8 +47,8 @@ function height(p: PlayerState): number {
   return p.sneaking ? HEIGHT_SNEAK : HEIGHT_STAND;
 }
 
-/** AABB 在该位置是否与实心方块重叠 */
-function isBlockedAt(world: World, registry: BlockRegistry, x: number, y: number, z: number, h: number): boolean {
+/** AABB 在该位置是否与实心方块重叠（读档恢复位置时校验是否卡进方块） */
+export function isBlockedAt(world: World, registry: BlockRegistry, x: number, y: number, z: number, h: number): boolean {
   const x0 = Math.floor(x - HALF_W + EPS);
   const x1 = Math.floor(x + HALF_W - EPS);
   const y0 = Math.floor(y + EPS);

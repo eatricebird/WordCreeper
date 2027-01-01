@@ -22,17 +22,21 @@ import { TouchControls } from './engine/input/TouchControls';
 import {
   stepPlayer,
   eyeHeight,
+  playerHeight,
+  isBlockedAt,
   type PlayerState,
 } from './engine/physics/PlayerPhysics';
 import { BlockHighlight } from './engine/render/BlockHighlight';
 import { Interact } from './game/Interact';
 import { Hud, HOTBAR_BLOCKS } from './ui/Hud';
+import { SaveStore, type SaveData } from './store/SaveStore';
+import { encodeWorld, decodeWorldInto } from './store/Rle';
 import './ui/styles.css';
 
 const params = new URLSearchParams(location.search);
 const debug = params.has('debug');
 /** 构建标记：显示在标题页副标题和 debug HUD，用于确认页面不是缓存的旧代码 */
-const VERSION = 'v8-摇杆穿透修复';
+const VERSION = 'v9-自动存档';
 
 if (debug) {
   const { default: eruda } = await import('eruda');
@@ -91,15 +95,33 @@ if (isTouch) {
   }, touchState);
 }
 
-// ---- 世界（点击开始前在后台构建）----
-const ISLAND_SEED = 20260101;
+// ---- 存档与世界（点击开始前在后台构建；有档直接还原方块）----
+const saveStore = new SaveStore();
+let loadedSave: SaveData | undefined;
+let chunks: ChunkManager | null = null;
+let currentSeed = 0;
+
+/** 随机世界种子（31 位正整数）。无存档首启与新游戏都用随机——每次都是新岛 */
+function randomSeed(): number {
+  return Math.floor(Math.random() * 0x7fffffff);
+}
+
 let world: World | undefined;
 const worldReady = (async () => {
-  const loaded = await loadAtlas();
+  const [loaded, saved] = await Promise.all([loadAtlas(), saveStore.load()]);
+  loadedSave = saved;
   world = new World(128, 64, 128);
-  generateIsland(world, ISLAND_SEED);
-  const chunks = new ChunkManager(world, loaded.registry, loaded.atlas);
+  if (saved && decodeWorldInto(world, saved.world)) {
+    currentSeed = saved.seed;
+  } else {
+    loadedSave = undefined;
+    world.data.fill(0);
+    currentSeed = randomSeed();
+    generateIsland(world, currentSeed);
+  }
+  chunks = new ChunkManager(world, loaded.registry, loaded.atlas);
   chunks.build(loaded.texture);
+  attachSaveHook();
   engine.scene.add(chunks.group);
   return { world, registry: loaded.registry, atlas: loaded.atlas, texture: loaded.texture };
 })();
@@ -133,6 +155,68 @@ function spawnPlayer(w: World): PlayerState {
   }
   return { x: cx + 0.5, y: w.sy - 4, z: cz + 0.5, vx: 0, vy: 0, vz: 0,
     yaw: 0, pitch: 0, onGround: false, sneaking: false, sprinting: false, autoJumpCd: 0 };
+}
+
+// ---- 自动存档：世界脏才重压缩（~40KB），玩家微动靠 key 去重；失败只 warn ----
+const AUTOSAVE_MS = 30_000;
+let saveDirty = true;
+let lastRle: Uint8Array | null = null;
+let lastKey = '';
+let saving = false;
+let pendingSave = false;
+let lastSavedAt = 0;
+let lastSavedBytes = 0;
+
+/** 玩家状态指纹：位置/视角/快捷栏变了才算"动了" */
+function playerKey(): string {
+  if (!player) return '';
+  return `${player.x.toFixed(2)},${player.y.toFixed(2)},${player.z.toFixed(2)},` +
+    `${player.yaw.toFixed(3)},${player.pitch.toFixed(3)},${hud.selected}`;
+}
+
+async function autosave(): Promise<void> {
+  if (!player || !world || !worldRegistry) return;
+  if (saving) {
+    pendingSave = true; // 上一次还没写完 → 合并，写完后再补一次
+    return;
+  }
+  const key = playerKey();
+  if (!saveDirty && key === lastKey) return;
+  saving = true;
+  try {
+    if (saveDirty || !lastRle) {
+      lastRle = encodeWorld(world).rle;
+      saveDirty = false;
+    }
+    lastKey = key;
+    const data: SaveData = {
+      version: 1,
+      seed: currentSeed,
+      savedAt: Date.now(),
+      world: { sx: world.sx, sy: world.sy, sz: world.sz, rle: lastRle },
+      player: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch, hotbar: hud.selected },
+    };
+    await saveStore.save(data);
+    lastSavedAt = data.savedAt;
+    lastSavedBytes = lastRle.byteLength;
+  } finally {
+    saving = false;
+  }
+  if (pendingSave) {
+    pendingSave = false;
+    void autosave();
+  }
+}
+
+/** 世界改动 → 标记存档脏。链在 ChunkManager 的重建回调后面；
+ *  build() 会重设 onBlockChanged，所以每次重建世界后都要重新挂 */
+function attachSaveHook(): void {
+  if (!world) return;
+  const prev = world.onBlockChanged;
+  world.onBlockChanged = (x, y, z) => {
+    prev?.(x, y, z);
+    saveDirty = true;
+  };
 }
 
 // ---- 主循环 ----
@@ -211,6 +295,7 @@ if (debug) {
   const hudEl = document.createElement('div');
   hudEl.id = 'debug-hud';
   document.getElementById('ui')!.appendChild(hudEl);
+  (window as unknown as Record<string, unknown>).__save = saveStore;
   let lastFrames = 0;
   setInterval(() => {
     const fps = engine.frames - lastFrames;
@@ -220,56 +305,133 @@ if (debug) {
       ? `${player.x.toFixed(1)},${player.y.toFixed(1)},${player.z.toFixed(1)}`
       : '-';
     const joy = touch ? `${touch.joyVec.x.toFixed(1)},${touch.joyVec.y.toFixed(1)}` : '-';
-    hudEl.textContent = `${VERSION} | calls ${info.calls} | tris ${info.triangles} | fps ${fps} | ${pos} | joy ${joy} j${touchState.jumpHeld ? 1 : 0}s${touchState.sneak ? 1 : 0}`;
+    const saveInfo = lastSavedAt
+      ? `存档 ${(lastSavedBytes / 1024).toFixed(0)}KB ${new Date(lastSavedAt).toTimeString().slice(0, 5)}`
+      : '存档 -';
+    hudEl.textContent = `${VERSION} | calls ${info.calls} | tris ${info.triangles} | fps ${fps} | ${pos} | seed ${currentSeed} | ${saveInfo} | joy ${joy} j${touchState.jumpHeld ? 1 : 0}s${touchState.sneak ? 1 : 0}`;
   }, 500);
+}
+
+// ---- 进入世界（建玩家/交互/手持，仅一次）与开始播放 ----
+async function enterWorld(): Promise<boolean> {
+  try {
+    const built = await worldReady;
+    worldRegistry = built.registry;
+    if (!world) return false;
+    if (!player) {
+      const sp = loadedSave?.player;
+      let p: PlayerState;
+      if (sp) {
+        p = {
+          x: sp.x, y: sp.y, z: sp.z, vx: 0, vy: 0, vz: 0,
+          yaw: sp.yaw, pitch: sp.pitch,
+          onGround: false, sneaking: false, sprinting: false, autoJumpCd: 0,
+        };
+        // 存档位置被方块堵住（比如旧档地形异常）→ 回出生点，别让玩家卡死
+        if (isBlockedAt(world, built.registry, p.x, p.y, p.z, playerHeight(p))) {
+          p = spawnPlayer(world);
+        }
+        const slot = Math.min(Math.max(sp.hotbar | 0, 0), HOTBAR_BLOCKS.length - 1);
+        hud.setSelected(slot);
+        keyboard.currentHotbar = slot;
+      } else {
+        p = spawnPlayer(world);
+      }
+      player = p;
+      interact = new Interact(world, built.registry, p, highlight);
+    }
+    if (!handView) {
+      handView = new HandView(built.atlas, built.texture);
+      const def = built.registry.get(HOTBAR_BLOCKS[hud.selected].id);
+      if (def) handView.setBlock(def);
+      engine.hooks.postRender = () => handView?.render(engine.renderer);
+      if (debug) {
+        (window as unknown as Record<string, unknown>).__hand = handView;
+        (window as unknown as Record<string, unknown>).__renderer = engine.renderer;
+        (window as unknown as Record<string, unknown>).__sky = sky;
+        (window as unknown as Record<string, unknown>).__engine = engine;
+      }
+    }
+    return true;
+  } catch (err) {
+    alert(`世界加载失败：${String(err)}`);
+    return false;
+  }
+}
+
+async function beginPlay(): Promise<void> {
+  await unlockAudioAndScreen();
+  if (audioCtx && !sfx) {
+    sfx = await Sfx.create(audioCtx);
+    hud.setSfx(sfx);
+    interact?.setSfx(sfx);
+  }
+  engine.start();
+  playing = true;
+  title.hide();
+}
+
+/** 新游戏：清档 → 原地重建世界与玩家（不刷新页面） */
+async function regenerateWorld(): Promise<void> {
+  const built = await worldReady;
+  if (!world || !chunks) return;
+  world.data.fill(0);
+  currentSeed = randomSeed();
+  generateIsland(world, currentSeed);
+  chunks.build(built.texture);
+  attachSaveHook();
+  loadedSave = undefined;
+  lastRle = null;
+  saveDirty = true;
+  lastKey = '';
+  const p = spawnPlayer(world);
+  player = p;
+  interact = new Interact(world, built.registry, p, highlight);
+  if (sfx) interact.setSfx(sfx);
+  hud.setSelected(0);
+  keyboard.currentHotbar = 0;
+  hud.setDigProgress(0);
+  const def = built.registry.get(HOTBAR_BLOCKS[0].id);
+  if (def) handView?.setBlock(def);
 }
 
 // ---- 标题页 / 暂停 ----
 let playing = false;
 const title = createTitleScreen({
   onStart: async () => {
-    try {
-      const built = await worldReady;
-      worldRegistry = built.registry;
-      if (!world) return;
-      if (!player) {
-        player = spawnPlayer(world);
-        interact = new Interact(world, built.registry, player, highlight);
-      }
-      if (!handView) {
-        handView = new HandView(built.atlas, built.texture);
-        const def = built.registry.get(HOTBAR_BLOCKS[0].id);
-        if (def) handView.setBlock(def);
-        engine.hooks.postRender = () => handView?.render(engine.renderer);
-        if (debug) {
-          (window as unknown as Record<string, unknown>).__hand = handView;
-          (window as unknown as Record<string, unknown>).__renderer = engine.renderer;
-          (window as unknown as Record<string, unknown>).__sky = sky;
-          (window as unknown as Record<string, unknown>).__engine = engine;
-        }
-      }
-    } catch (err) {
-      alert(`世界加载失败：${String(err)}`);
-      return;
-    }
-    await unlockAudioAndScreen();
-    if (audioCtx && !sfx) {
-      sfx = await Sfx.create(audioCtx);
-      hud.setSfx(sfx);
-      interact?.setSfx(sfx);
-    }
-    engine.start();
-    playing = true;
-    title.hide();
+    if (!(await enterWorld())) return;
+    await beginPlay();
+  },
+  onNewGame: async () => {
+    await saveStore.clear();
+    await regenerateWorld();
+    await beginPlay();
   },
 });
+void worldReady.then(
+  () => title.setHasSave(!!loadedSave),
+  () => {},
+);
 
 function pauseGame(): void {
   if (!playing) return;
   playing = false;
   engine.pause();
+  void autosave(); // 暂停即存档：回标题就能看到「载入进度」
+  title.setHasSave(true);
   title.show();
 }
+
+// 自动存档触发器：不能用 fixedUpdate 计时（切后台 rAF 停转）
+setInterval(() => {
+  if (playing) void autosave();
+}, AUTOSAVE_MS);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) void autosave();
+});
+window.addEventListener('pagehide', () => {
+  void autosave();
+});
 
 document.addEventListener('game:pause-request', pauseGame);
 document.addEventListener('pointerlockchange', () => {
