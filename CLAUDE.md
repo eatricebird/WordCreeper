@@ -14,9 +14,9 @@
 - **无后端**：纯静态站点 + PWA 离线；数据全在 IndexedDB / localStorage
 - **不引入 React / R3F**；不引入 cannon-es 等物理引擎（自写体素 AABB）；UI 用原生 DOM
 - **three.js 精确锁定版本**（见 package.json，禁止 `^`），升级需记录到 DECISIONS.md
-- **MC 官方资源与词库 xlsx 源表不进 git**：`mc_assets_raw/`、`public/assets/mc/`、`*.xlsx` 已在 .gitignore；**生成的词库 JSON（`public/words/`）已入库**（用户 2027-01-01 决策，偏离原约束）。远程仓库公开——**不 push 就没有暴露**，push 前必须再确认
+- **MC 官方资源与词库 xlsx 源表不进 git**：`mc_assets_raw/`、`public/assets/mc/`、`*.xlsx` 已在 .gitignore；**生成的词库 JSON（`public/words/`）已入库且可随仓库 push**（用户 2027-01-01 决策：词表属事实数据，非版权表达）
 - **git commit / push 必须用户明确要求才执行**——不要每次改动自动提交或推送；用户说"提交"才 commit，说"推送/push"才 push
-- 自用项目，**不推公开仓库**
+- 唯一远端 github.com/eatricebird/WordCreeper（公开）：源码与词库 JSON 可推送；**MC 官方资源与 xlsx 永不入库**，推送前扫一眼本次提交不含这两类
 - 触屏检测只用 `navigator.maxTouchPoints > 0`，不信任 UA（iPad Safari 会伪装成 Mac）
 - 物理固定步长（1/120 累加器，dt 上限 0.1s），渲染走 rAF
 - 音频必须在用户手势（"点击开始"）后解锁；`decodeAudioData` 失败要静音降级不崩溃
