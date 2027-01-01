@@ -44,12 +44,15 @@
 | 4 | src/words/types.ts + parseDeck.ts（共享解析器） | ☑ | 2026-12-31 | AA–G 3,723 词；释义=首行首段（去括号/域标签/专名跳行）；NBSP 词性尾巴剥离（30 处）；音标 ASCII→IPA（80 处）；RazLevel 用 `(typeof X)[number]` 推导 |
 | 4 | src/words/WordBank.ts + DeckImport.ts（deck 注册/多选/自定义导入导出） | ☐ | | |
 | 4 | src/words/Scheduler.ts（Leitner/SM-2 + 行为评分推断） | ☐ | | |
-| 4 | src/words/{Tts,WordOreSpawner,Quiz}.ts | ☐ | | |
-| 4 | src/store/{SaveStore,Rle}.ts（存档：Dexie 单槽 + 世界 RLE + 自动保存 + 标题页新游戏/载入） | ☑ | 2026-12-31 | 用户要求插入在单词功能前；新游戏/无档首启随机种子；真实岛屿 RLE 41.8KB；rle.spec 10 例。**代码+单测+构建完成，待 MuMu 验收（P4-01～P4-07）** |
+| 4 | src/words/{Tts,OreQuizTrigger,Quiz}.ts + 每日礼盒/放置计数触发 | ☐ | | 设计定稿 2027-01-01：矿触发（煤1/铁2/钻3 连答）、放置每 10 块 1 题、礼盒 5 词保底、新词先学后测、词砖奖励、断粮不弹题 |
+| 4 | src/store/{SaveStore,Rle}.ts（存档：Dexie 单槽 + 世界 RLE + 自动保存 + 标题页新游戏/载入） | ☑ | 2027-01-01 | 用户要求插入在单词功能前；新游戏/无档首启随机种子；真实岛屿 RLE 41.8KB；rle.spec 10 例。**MuMu 验收 P4-01～07 全 PASS**（2027-01-01）；验收中修复：新游戏直进漏 worldRegistry/handView（改为复用 enterWorld）、生成期逐块回调风暴（world.onBlockChanged 先清）、ChunkManager 重复 build 材质泄漏 |
 | 4 | src/store/{Emitter,SettingsStore,ProgressStore}.ts | ☐ | | 随单词系统实现（SaveStore/Rle 已提前完成） |
-| 4 | src/ui/{QuizCard,LetterTiles}.ts + Panels 扩展（词库/进度/设置页） | ☐ | | |
+| 4 | src/ui/{QuizCard,LetterTiles}.ts + Panels 扩展（词库/进度/设置页） | ☐ | | 设置页含触发参数：煤/铁/钻连答题数、放置阈值、礼盒词数及各自开关 |
 | 4 | tests/{parseDeck,scheduler,wordBank,rle,importRaz}.spec.ts | ☐ | | parseDeck/importRaz/rle 完成（全套 55 例过）；scheduler/wordBank 未做 |
-| 4 | **验收**：多选词库只出选中级别词；自定义 Excel 导入；词矿/TTS/面板正常；重开保留 | ☐ | | |
+| 4 | **验收**：多选词库只出选中级别词；自定义 Excel 导入；挖矿/放置/礼盒出题正常、TTS 磨耳朵、面板正常；重开保留 | ☐ | | |
+| 6 | 生存-lite：挖掉的方块掉落进背包（矿/木/土…；答对词掉词砖） | ☐ | | 执行顺序在阶段 5 之前（一页总览路线注，2027-01-01 家长决策） |
+| 6 | 生存-lite：背包计数 + 放置消耗库存；词砖成建材可上墙 | ☐ | | |
+| 6 | **验收**：挖煤攒煤、盖房花料、词砖上墙；存档含背包 | ☐ | | |
 | 5 | vite-plugin-pwa + manifest + SW 按需缓存词库 | ☐ | | |
 | 5 | Panels 安装引导 + 离线指示；SaveStore 导出/导入；性能模式 | ☐ | | |
 | 5 | **验收**：飞行模式从主屏幕启动可完整游玩；导出→清数据→导入恢复 | ☐ | | |
@@ -68,8 +71,11 @@
 | 1 体素渲染 | 128×128×64 固定小岛、图集、面剔除、MC 明暗+AO | 草顶亮/侧面暗/角落有 AO，60fps | 3–4 |
 | 2 控制与物理 | 第一人称、摇杆/键鼠、AABB 物理、DDA 挖/放、裂纹、线框 | 平板上走、跳、挖、放都顺手，PC 同样可玩 | 4–5 |
 | 3 MC 氛围 | 官方纹理/音效管线、天空云、手持方块、快捷栏 | 第一眼"这就是 MC"，有脚步/挖掘声 | 3–4 |
-| 4 单词系统 | 词库多选 + 自定义词库导入、调度器、词矿、答题卡、字母块、TTS、家长面板 | 挖到词矿只出选中级别的词；自定义 Excel 能导入 | 6–7 |
+| 4 单词系统 | 词库多选 + 自定义词库导入、调度器、矿/放置/礼盒触发、答题卡、词砖、TTS、家长面板 | 挖矿/盖房/开礼盒都出选中级别词汇的题；自定义 Excel 能导入 | 6–7 |
+| 6 生存-lite | 挖掉落进背包、放置消耗库存、词砖成建材 | 挖煤能攒煤、盖房要花料、词砖可上墙 | 1–2 |
 | 5 PWA 与打磨 | SW 离线缓存 + manifest、存档导出/导入、性能模式 | 平板断网后从主屏幕启动仍能玩 | 2 |
+
+> 执行顺序（2027-01-01 家长决策）：阶段 4 单词 → **阶段 6 生存-lite** → 阶段 5 PWA → 完整生存（生命/饥饿/合成/生物，按孩子兴趣逐个加，不设里程碑）。
 
 ## 3. 技术栈
 
@@ -124,15 +130,22 @@
 - 音效：`block.{stone,grass,gravel,sand,wood,glass}.hit/break/place/step`、`ui.click`、`entity.experience_orb.pickup`、`entity.player.levelup`、`block.note_block.bass`；挖掘每 0.25s hit；双格式输出
 - Sky：太阳/月亮 quad、clouds.png y=128 半透明平面平移、10 分钟昼夜；HandView：第二 Scene `autoClear=false + clearDepth()`
 
-### 单词系统（阶段 4）
-- **Deck 模型**：`raz:<LEVEL>` 内置（**第一阶段 8 个 AA–G**，源表共 29 个）+ `custom:<uuid>` 用户多个；`activeDeckIds` 多选，空 = 纯 MC 模式不出词矿；调度器只看并集
-- `WordEntry`: `{ id, word, deckId, level?, phonetic?, pos?, defZh?, defZhFull?, isPhrase, source }`
-- Excel 脏数据清洗：`"ago ad"` 尾部词性剥离（164 处）；54% 释义 `-` → 详细版词典释义兜底（首行首义项）；多行释义拆 `{pos, zh}`；739 短语标记 isPhrase 跳过拼写
+### 单词系统（阶段 4，触发设计 2027-01-01 定稿）
+- **Deck 模型**：`raz:<LEVEL>` 内置（**第一阶段 8 个 AA–G**，源表共 29 个）+ `custom:<uuid>` 用户多个；`activeDeckIds` 多选，空 = 纯 MC 模式不出题；调度器只看并集
+- `WordEntry`（已实现，见 `src/words/types.ts`）: `{ id(小写词), word, deckId, level?, phonetic?, pos?, defZh?, isPhrase }`；Excel 清洗规则详见第 8 节
 - 调度：aa–D 用 3 盒 Leitner（间隔 0/2/7 天）；E+ 用简化 SM-2；自定义词库按词长粗分（≤4 字母 Leitner）；评分行为推断：首答对 <4s=2、重试对=1、错/看答案=0；每日新词 ≤10、复习 ≤20
-- 题型：aa–D 听音选图/看图选词；D–M 听音选词/看图选词；J+ 字母块拼写+填空；无 defZh 降级听音选词
-- 词矿触发：累计挖 8 个石类方块，或距上次答题 >3 分钟且有到期词；玩家前方 3–6 格眼高实心面
-- TTS：`speechSynthesis` `lang='en-US'`，`voiceschanged` 监听，onerror 降级显示文本
-- 答题卡：≥64px 大按钮；答错灰掉该选项重试，两次错后展示答案并朗读；答对 = 矿碎 + 经验音 + 字母粒子；**答题时物理暂停、触摸层禁用**
+- **学/测流程**：新词先学后测——词卡模式（大字单词 + TTS 读两遍 + 音标 + 中文释义，跟读无判定，点"我会了"）→ **紧接一题听音选词送分题**（刚学完必答对，建立赢的手感）；到期复习词直接测；答错两次自动展示答案 + 朗读放行，该词降回低盒
+- **触发（矿种决定题数与奖励浓度，不决定考哪个词——内容永远归调度器）**：
+  - 挖到**煤矿 → 连答 1 词**；**铁矿 → 2 词**；**钻石矿 → 3 词**（挂 Interact 挖碎回调，无需生成器）
+  - **放置计数**：每放置 10 个方块弹 1 题（节奏式，可预期不打扰）
+  - **每日出生点礼盒**：每天首次进世界刷礼盒，打开 = 5 词 + 小奖（不依赖任何行为的保底）
+  - **断粮兜底**：孩子只盖房不挖矿时不弹题不打扰，到期复习词攒着，下次触发时连答里优先出
+  - **以上数目全是家长面板设置项**（行 49 设置页 / SettingsStore，默认值如上）：连答题数各 0–5（0=该矿不出题）、放置阈值 5–50 可整体关闭、礼盒词数 1–10 可关闭
+- **奖励**：答对 1 词 = 1 块**词砖**（可放置特殊方块，词汇量可视化）；连答额外给字母方块；钻石大奖另给稀有装饰块；答对 juice = 方块碎 + 经验音 + 字母粒子。矿本身照常是资源（生存-lite 后进背包，答题奖励是叠加加成不是交换）
+- 题型：**全部听音选词**（2027-01-01 用户选 B：不做图/emoji）；短语（isPhrase）只出现在理解题不进拼写
+- TTS：`speechSynthesis` `lang='en-US'`，`voiceschanged` 监听，onerror 降级显示文本；**磨耳朵**：放置/切快捷栏时读方块英文名
+- 答题卡：≥64px 大按钮；答错灰掉该选项重试；**答题时物理暂停、触摸层禁用**
+- `WordOre` 方块（已注册）MVP 不生成，留作以后"每日挑战方块"复用
 
 ### PWA（阶段 5）
 `vite-plugin-pwa` `registerType:'autoUpdate'`；预缓存 `**/*.{js,css,png,json,m4a,ogg}`；`raz/*.json` 走运行时 CacheFirst（勾选过的级别才缓存）；manifest `display:standalone, orientation:landscape, theme_color:#78a7ff`；`controllerchange` 提示刷新；`beforeinstallprompt` 安装横幅。
@@ -158,7 +171,7 @@
 │  │  ├─ audio/Sfx.ts
 │  │  └─ render/{Sky,BlockHighlight,BreakOverlay,HandView}.ts
 │  ├─ game/{Game,Player,TerrainGen,Interact,GameLoop}.ts
-│  ├─ words/{types,parseDeck,WordBank,DeckImport,Scheduler,Quiz,Tts,WordOreSpawner}.ts
+│  ├─ words/{types,parseDeck,WordBank,DeckImport,Scheduler,OreQuizTrigger,Quiz,Tts}.ts
 │  ├─ store/{Emitter,SettingsStore,ProgressStore,SaveStore}.ts
 │  └─ ui/{Hud,QuizCard,LetterTiles,Panels,styles.css}
 └─ tests/…
@@ -207,4 +220,4 @@ interface Scheduler { apply(s, g, now): WordState; due(list, now): WordState[] }
 
 ## 下一步
 
-MuMu 验收存档功能（tests/manual/cases.md P4-01～P4-07，先开 start.bat）→ 通过后开始阶段 4 行 45：WordBank.ts + DeckImport.ts（deck 注册/多选/自定义导入导出）→ Scheduler.ts（行 46）；词库 JSON 已生成（public/words/raz/，AA–G 共 3,723 词）。
+阶段 4 行 45：WordBank.ts + DeckImport.ts（deck 注册/多选/自定义导入导出）→ Scheduler.ts（行 46）；词库 JSON 已生成（public/words/raz/，AA–G 共 3,723 词）。
