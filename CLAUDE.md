@@ -15,6 +15,7 @@
 - **不引入 React / R3F**；不引入 cannon-es 等物理引擎（自写体素 AABB）；UI 用原生 DOM
 - **three.js 精确锁定版本**（见 package.json，禁止 `^`），升级需记录到 DECISIONS.md
 - **MC 官方资源与 RAZ 词库不进 git**：`mc_assets_raw/`、`public/assets/mc/`、`public/words/`、`*.xlsx` 已在 .gitignore（远程仓库是公开的，版权内容绝不能推上去）
+- **git commit / push 必须用户明确要求才执行**——不要每次改动自动提交或推送；用户说"提交"才 commit，说"推送/push"才 push
 - 自用项目，**不推公开仓库**
 - 触屏检测只用 `navigator.maxTouchPoints > 0`，不信任 UA（iPad Safari 会伪装成 Mac）
 - 物理固定步长（1/120 累加器，dt 上限 0.1s），渲染走 rAF
@@ -26,7 +27,7 @@
 2. 更新 PLAN.md 进度表（☑ + 日期）和"下一步"
 3. 有新决策 → 追加 DECISIONS.md
 4. 新增/修改的手动测试项 → 同步进 `tests/manual/cases.md`（稳定 ID）；每次验收结果存 `tests/manual/runs/<日期>-<主题>.txt`
-5. `git commit`，信息格式 `phase-N: 简述`
+5. **commit / push 只在用户明确要求时做**（信息格式 `phase-N: 简述`）
 
 ## 常用命令
 
